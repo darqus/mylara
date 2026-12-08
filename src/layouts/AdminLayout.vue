@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import {
   GAvatar,
-  GButton,
+  GButtonDropdown,
   GDrawer,
   GHeader,
   GIcon,
   GIconButton,
   GLayout,
   GList,
-  GMenu,
   GMenuItem,
   GPageContainer,
   GSeparator,
@@ -93,33 +92,41 @@ async function handleLogout() {
           </div>
         </div>
 
-        <GMenu
-          aria-label="Меню пользователя"
+        <GButtonDropdown
           class="admin-layout__user-menu"
+          panel-class="admin-layout__user-panel"
           placement="bottom-end"
+          variant="soft"
         >
-          <template #trigger="{ props: triggerProps }">
-            <GButton
-              v-bind="triggerProps"
-              variant="soft"
+          <template #label>
+            <GAvatar
+              :name="currentUser?.email ?? 'Администратор'"
+              size="sm"
+            />
+            <span
+              v-if="currentUser"
+              class="admin-layout__user"
             >
-              <template #prepend>
-                <GAvatar
-                  :name="currentUser?.email ?? 'Администратор'"
-                  size="sm"
-                />
-              </template>
-              <span
-                v-if="currentUser"
-                class="admin-layout__user"
-              >
-                {{ currentUser.email }}
-              </span>
-              <template #append>
-                <GIcon name="chevron-down" />
-              </template>
-            </GButton>
+              {{ currentUser.email }}
+            </span>
           </template>
+
+          <div class="admin-layout__user-card">
+            <GAvatar
+              :name="currentUser?.email ?? 'Администратор'"
+              size="md"
+            />
+            <div class="admin-layout__user-card-text">
+              <span class="admin-layout__user-card-email">
+                {{ currentUser?.email ?? 'Администратор' }}
+              </span>
+              <span class="admin-layout__user-card-role">Администратор</span>
+            </div>
+          </div>
+
+          <GSeparator inset="sm" />
+
+          <div class="admin-layout__menu-label">Тема</div>
 
           <GMenuItem
             v-for="option in themeOptions"
@@ -137,7 +144,7 @@ async function handleLogout() {
             label="Выйти"
             @click="handleLogout"
           />
-        </GMenu>
+        </GButtonDropdown>
       </GToolbar>
     </GHeader>
 
