@@ -56,12 +56,11 @@ function handleClick() {
     <GImg
       v-if="hasValidImage"
       :alt="alt"
-      :class="{
-        'base64-image-table-cell__image--clickable': clickable,
-        'base64-image-table-cell__image--rounded': rounded,
-      }"
+      :class="{ 'base64-image-table-cell__image--clickable': clickable }"
+      :height="size"
+      :shape="rounded ? 'circle' : 'rect'"
       :src="imageSource || undefined"
-      :style="imageSize"
+      :width="size"
       class="base64-image-table-cell__image"
       fit="cover"
       loading="lazy"

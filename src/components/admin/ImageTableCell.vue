@@ -45,10 +45,13 @@ function downloadImage() {
     <GImg
       v-if="imageUrl"
       :alt="alt"
+      :height="size"
       :src="imageUrl"
+      :width="size"
       class="image-table-cell__thumbnail"
       fit="cover"
       loading="lazy"
+      shape="rect"
       @click="showFullImage"
     >
       <template #overlay>
