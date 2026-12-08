@@ -2,9 +2,8 @@ import { fileURLToPath, URL } from 'node:url'
 
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
-import tsconfigPaths from 'vite-tsconfig-paths'
 
-import packageJson from './package.json'
+import packageJson from './package.json' with { type: 'json' }
 
 export default defineConfig(({ mode }) => ({
   // The production site is a GitHub Pages project site served from /mylara/,
@@ -12,13 +11,14 @@ export default defineConfig(({ mode }) => ({
   // server keeps the root path.
   base: mode === 'production' ? '/mylara/' : '/',
 
-  plugins: [vue(), tsconfigPaths()],
+  plugins: [vue()],
 
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(packageJson.version),
   },
 
   resolve: {
+    tsconfigPaths: true,
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
