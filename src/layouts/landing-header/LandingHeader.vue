@@ -18,7 +18,7 @@ const logoSrc = `${import.meta.env.BASE_URL}logo.svg`
         class="landing-header__logo"
       />
       <div class="landing-header__theme">
-        <ThemeSwitch />
+        <ThemeSwitch size="sm" />
       </div>
     </GToolbar>
   </GHeader>

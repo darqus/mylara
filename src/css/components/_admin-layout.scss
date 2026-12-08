@@ -1,5 +1,3 @@
-@use "../breakpoints" as *;
-
 .admin-layout {
   &__drawer {
     gap: var(--g-gap-4);
@@ -73,10 +71,6 @@
     }
   }
 
-  &__user-panel {
-    min-inline-size: min(20rem, calc(100vw - var(--g-gap-16)));
-  }
-
   &__user-card {
     display: flex;
     gap: var(--g-gap-8);
@@ -103,8 +97,14 @@
     color: var(--g-text-secondary);
   }
 
+  &__theme {
+    display: grid;
+    gap: var(--g-gap-4);
+    padding: var(--g-gap-4) var(--g-gap-8) var(--g-gap-8);
+  }
+
   &__menu-label {
-    padding: var(--g-gap-4) var(--g-gap-8);
+    padding: 0;
     font-size: var(--g-font-size-xs);
     font-weight: var(--g-font-weight-semibold);
     color: var(--g-text-secondary);
@@ -112,21 +112,12 @@
     letter-spacing: 0.04em;
   }
 
-  &__user,
+  &__logout {
+    margin-block-start: var(--g-gap-4);
+  }
+
   &__version {
     font-size: var(--g-font-size-sm);
     color: var(--g-text-secondary);
-  }
-
-  &__user {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  @include respond-below("md") {
-    &__user {
-      display: none;
-    }
   }
 }

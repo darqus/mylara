@@ -10,7 +10,6 @@ import {
   GList,
   GMenuItem,
   GPageContainer,
-  GSeparator,
   GToolbar,
   notify,
 } from '@grid-ui/vue'
@@ -18,8 +17,8 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import AdminMenuItem from '@/components/admin/AdminMenuItem.vue'
+import ThemeSwitch from '@/components/common/ThemeSwitch.vue'
 import { useAdminAuth } from '@/composables/useAdminAuth'
-import { useAppTheme } from '@/composables/useAppTheme'
 import { getAllCollections } from '@/services/admin-config.service'
 import { ROUTE_PATH } from '@/types/route-paths'
 import { APP_VERSION } from '@/utils/constants'
@@ -32,14 +31,6 @@ const { currentUser, logout } = useAdminAuth()
 const leftDrawerOpen = ref(false)
 const version = APP_VERSION
 const collections = getAllCollections()
-
-const { preference: themePreference, set: setTheme } = useAppTheme()
-
-const themeOptions = [
-  { value: 'light', label: 'Светлая', icon: 'light-mode' },
-  { value: 'dark', label: 'Тёмная', icon: 'dark-mode' },
-  { value: 'auto', label: 'Системная', icon: 'brightness-auto' },
-] as const
 
 function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value
@@ -93,8 +84,8 @@ async function handleLogout() {
         </div>
 
         <GButtonDropdown
+          :offset="0"
           class="admin-layout__user-menu"
-          panel-class="admin-layout__user-panel"
           placement="bottom-end"
           variant="soft"
         >
@@ -103,12 +94,6 @@ async function handleLogout() {
               :name="currentUser?.email ?? 'Администратор'"
               size="sm"
             />
-            <span
-              v-if="currentUser"
-              class="admin-layout__user"
-            >
-              {{ currentUser.email }}
-            </span>
           </template>
 
           <div class="admin-layout__user-card">
@@ -124,22 +109,13 @@ async function handleLogout() {
             </div>
           </div>
 
-          <GSeparator inset="sm" />
-
-          <div class="admin-layout__menu-label">Тема</div>
-
-          <GMenuItem
-            v-for="option in themeOptions"
-            :key="option.value"
-            :active="themePreference === option.value"
-            :icon="option.icon"
-            :label="option.label"
-            @click="setTheme(option.value)"
-          />
-
-          <GSeparator inset="sm" />
+          <div class="admin-layout__theme">
+            <div class="admin-layout__menu-label">Тема оформления</div>
+            <ThemeSwitch block />
+          </div>
 
           <GMenuItem
+            class="admin-layout__logout"
             icon="logout"
             label="Выйти"
             @click="handleLogout"

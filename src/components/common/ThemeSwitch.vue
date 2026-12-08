@@ -7,10 +7,12 @@ defineOptions({ name: 'ThemeSwitch' })
 
 withDefaults(
   defineProps<{
+    block?: boolean
     size?: 'sm' | 'md'
   }>(),
   {
-    size: 'sm',
+    block: false,
+    size: 'md',
   }
 )
 
@@ -25,13 +27,16 @@ function handleUpdate(value: unknown) {
 
 <template>
   <GThemeSwitch
+    :block="block"
     :model-value="preference"
     :size="size"
-    active-style="solid"
+    active-style="soft"
+    active-tone="accent"
     aria-label="Тема оформления"
     auto-label="Системная"
     dark-label="Тёмная"
     light-label="Светлая"
+    shape="rounded"
     @update:model-value="handleUpdate"
   />
 </template>
