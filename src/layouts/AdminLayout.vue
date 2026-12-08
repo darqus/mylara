@@ -13,7 +13,6 @@ import {
   GPageContainer,
   GSeparator,
   GToolbar,
-  GToolbarTitle,
   notify,
 } from '@grid-ui/vue'
 import { ref } from 'vue'
@@ -77,7 +76,22 @@ async function handleLogout() {
           @click="toggleLeftDrawer"
         />
 
-        <GToolbarTitle>Админка</GToolbarTitle>
+        <div class="admin-layout__brand">
+          <GIconButton
+            class="admin-layout__brand-home"
+            icon="home"
+            label="На главную Лендинга"
+            variant="soft"
+            @click="router.push(ROUTE_PATH.ROOT)"
+          />
+          <span class="admin-layout__brand-icon">
+            <GIcon name="settings" />
+          </span>
+          <div class="admin-layout__brand-text">
+            <span class="admin-layout__brand-title">Админка</span>
+            <span class="admin-layout__version">Версия {{ version }}</span>
+          </div>
+        </div>
 
         <GMenu
           aria-label="Меню пользователя"
@@ -132,16 +146,6 @@ async function handleLogout() {
       class="admin-layout__drawer"
       show-if-above
     >
-      <div class="admin-layout__brand">
-        <span class="admin-layout__brand-icon">
-          <GIcon name="settings" />
-        </span>
-        <div class="admin-layout__brand-text">
-          <span class="admin-layout__brand-title">Админка</span>
-          <span class="admin-layout__version">Версия {{ version }}</span>
-        </div>
-      </div>
-
       <div class="admin-layout__section-title">Управление данными</div>
 
       <GList density="dense">
@@ -157,16 +161,6 @@ async function handleLogout() {
           :icon="collection.icon"
           :link="`${ROUTE_PATH.ADMIN_COLLECTION_PREFIX}${collection.name}`"
           :title="collection.label"
-        />
-      </GList>
-
-      <GSeparator inset="md" />
-
-      <GList density="dense">
-        <AdminMenuItem
-          :link="ROUTE_PATH.ROOT"
-          icon="home"
-          title="На главную Лендинга"
         />
       </GList>
     </GDrawer>

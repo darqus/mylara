@@ -11,7 +11,8 @@
     display: flex;
     gap: var(--g-gap-8);
     align-items: center;
-    padding: var(--g-gap-8) var(--g-gap-12);
+    justify-self: start;
+    min-inline-size: 0;
   }
 
   &__brand-icon {
@@ -27,8 +28,13 @@
 
   &__brand-text {
     display: grid;
+    flex: 1;
     gap: 2px;
     min-inline-size: 0;
+  }
+
+  &__brand-home {
+    flex: none;
   }
 
   &__brand-title {
