@@ -326,13 +326,11 @@ function showImageDialog(imageUrl: string) {
         <p class="admin-collection-page__subtitle">Управление записями в коллекции</p>
       </div>
 
-      <GButton
-        label="Создать запись"
-        @click="showCreateDialog = true"
-      >
+      <GButton @click="showCreateDialog = true">
         <template #prepend>
           <GIcon name="add" />
         </template>
+        Создать запись
       </GButton>
     </div>
 
@@ -373,7 +371,6 @@ function showImageDialog(imageUrl: string) {
 
           <GButton
             v-if="tableState.selected.length > 0"
-            :label="`Удалить (${tableState.selected.length})`"
             tone="danger"
             variant="soft"
             @click="confirmBulkDelete"
@@ -381,6 +378,7 @@ function showImageDialog(imageUrl: string) {
             <template #prepend>
               <GIcon name="delete" />
             </template>
+            Удалить ({{ tableState.selected.length }})
           </GButton>
 
           <div class="admin-collection-page__search-info">
@@ -583,15 +581,17 @@ function showImageDialog(imageUrl: string) {
 
       <template #actions>
         <GButton
-          label="Отмена"
           variant="soft"
           @click="showDeleteDialog = false"
-        />
+        >
+          Отмена
+        </GButton>
         <GButton
-          label="Удалить"
           tone="danger"
           @click="handleDelete"
-        />
+        >
+          Удалить
+        </GButton>
       </template>
     </GDialog>
 

@@ -105,18 +105,19 @@ function downloadImage() {
 
       <template #actions>
         <GButton
-          label="Закрыть"
           variant="soft"
           @click="showDialog = false"
-        />
+        >
+          Закрыть
+        </GButton>
         <GButton
           v-if="imageUrl"
-          label="Скачать"
           @click="downloadImage"
         >
           <template #prepend>
             <GIcon name="download" />
           </template>
+          Скачать
         </GButton>
       </template>
     </GDialog>

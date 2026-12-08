@@ -374,16 +374,18 @@ async function handleSubmit() {
 
     <template #actions>
       <GButton
-        label="Отмена"
         variant="soft"
         @click="$emit('cancel')"
-      />
+      >
+        Отмена
+      </GButton>
       <GButton
         :loading="loading"
-        label="Сохранить"
         tone="success"
         @click="handleSubmit"
-      />
+      >
+        Сохранить
+      </GButton>
     </template>
   </GDialog>
 </template>

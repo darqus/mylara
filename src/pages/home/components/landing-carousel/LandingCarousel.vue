@@ -94,7 +94,6 @@ const openDialog = (item: CarouselItem) => {
                 <span class="landing-carousel__label">{{ item.label }}</span>
 
                 <GButton
-                  label="Подробнее"
                   size="sm"
                   variant="soft"
                   block
@@ -106,6 +105,7 @@ const openDialog = (item: CarouselItem) => {
                       size="1em"
                     />
                   </template>
+                  Подробнее
                 </GButton>
               </GCardSection>
             </GCard>

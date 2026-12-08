@@ -87,11 +87,12 @@ onMounted(() => {
         {{ internalError || errorText }}
         <template #actions>
           <GButton
-            label="Попробовать снова"
             tone="neutral"
             variant="soft"
             @click="refresh"
-          />
+          >
+            Попробовать снова
+          </GButton>
         </template>
       </GBanner>
     </slot>
@@ -127,10 +128,11 @@ onMounted(() => {
             {{ emptyText }}
           </div>
           <GButton
-            label="Обновить"
             variant="soft"
             @click="refresh"
-          />
+          >
+            Обновить
+          </GButton>
         </GCard>
       </slot>
     </template>

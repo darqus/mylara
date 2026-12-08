@@ -202,10 +202,11 @@ async function handleRegister() {
                 <GButton
                   :loading="loading"
                   class="admin-login__submit"
-                  label="Войти"
                   type="submit"
                   block
-                />
+                >
+                  Войти
+                </GButton>
               </GForm>
             </GCardSection>
 
@@ -252,15 +253,17 @@ async function handleRegister() {
 
       <template #actions>
         <GButton
-          label="Отмена"
           variant="soft"
           @click="showRegistrationDialog = false"
-        />
+        >
+          Отмена
+        </GButton>
         <GButton
           :loading="registrationLoading"
-          label="Создать"
           @click="handleRegister"
-        />
+        >
+          Создать
+        </GButton>
       </template>
     </GDialog>
   </GLayout>

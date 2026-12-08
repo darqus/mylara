@@ -258,7 +258,6 @@ function downloadAsFile() {
         <div class="base64-image-uploader__actions">
           <GButton
             v-if="allowCopy"
-            :label="showCopySuccess ? 'Скопировано' : 'Копировать Base64'"
             :tone="showCopySuccess ? 'success' : 'accent'"
             size="sm"
             variant="soft"
@@ -267,10 +266,10 @@ function downloadAsFile() {
             <template #prepend>
               <GIcon :name="showCopySuccess ? 'check' : 'content-copy'" />
             </template>
+            {{ showCopySuccess ? 'Скопировано' : 'Копировать Base64' }}
           </GButton>
 
           <GButton
-            label="Скачать"
             size="sm"
             variant="soft"
             @click.stop="downloadAsFile"
@@ -278,11 +277,11 @@ function downloadAsFile() {
             <template #prepend>
               <GIcon name="download" />
             </template>
+            Скачать
           </GButton>
 
           <GButton
             v-if="!disabled"
-            label="Удалить"
             size="sm"
             tone="danger"
             variant="soft"
@@ -291,6 +290,7 @@ function downloadAsFile() {
             <template #prepend>
               <GIcon name="delete" />
             </template>
+            Удалить
           </GButton>
         </div>
       </div>
