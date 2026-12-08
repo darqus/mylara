@@ -72,14 +72,26 @@
   &__social-link {
     display: grid;
     gap: var(--g-gap-8);
-    justify-items: center;
+    justify-items: stretch;
+    inline-size: 100%;
     color: inherit;
+  }
+
+  &__social-name {
+    font-size: var(--g-font-size-sm);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  &__qr {
+    inline-size: 100%;
   }
 
   &__qr-fallback {
     display: grid;
     place-items: center;
-    block-size: 100px;
+    block-size: 100%;
+    min-block-size: 96px;
     color: var(--g-text-secondary);
     background-color: var(--g-surface-muted);
   }

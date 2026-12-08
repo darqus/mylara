@@ -74,39 +74,40 @@ const openDialog = (item: CarouselItem) => {
           >
             <GCard
               class="landing-carousel__card"
-              padding="none"
+              padding="md"
+              role="button"
+              tabindex="0"
+              @click="openDialog(item)"
+              @keydown.enter="openDialog(item)"
+              @keydown.space.prevent="openDialog(item)"
             >
-              <div
-                class="landing-carousel__trigger"
-                role="button"
-                tabindex="0"
-                @click="openDialog(item)"
-                @keydown.enter="openDialog(item)"
-                @keydown.space.prevent="openDialog(item)"
-              >
-                <GImg
-                  :alt="item.label"
-                  :src="item.img"
-                  fit="cover"
-                  ratio="3 / 4"
-                />
-                <GCardSection class="landing-carousel__body">
-                  <span class="landing-carousel__label">{{ item.label }}</span>
-                  <GButton
-                    label="Подробнее"
-                    size="sm"
-                    variant="soft"
-                    @click.stop="openDialog(item)"
-                  >
-                    <template #append>
-                      <GIcon
-                        name="chevron-right"
-                        size="1em"
-                      />
-                    </template>
-                  </GButton>
-                </GCardSection>
-              </div>
+              <GImg
+                :alt="item.label"
+                :src="item.img"
+                class="landing-carousel__image"
+                fit="cover"
+                ratio="3 / 4"
+                shape="rounded"
+              />
+
+              <GCardSection class="landing-carousel__body">
+                <span class="landing-carousel__label">{{ item.label }}</span>
+
+                <GButton
+                  label="Подробнее"
+                  size="sm"
+                  variant="soft"
+                  block
+                  @click.stop="openDialog(item)"
+                >
+                  <template #append>
+                    <GIcon
+                      name="chevron-right"
+                      size="1em"
+                    />
+                  </template>
+                </GButton>
+              </GCardSection>
             </GCard>
           </GCarouselSlide>
         </GCarousel>
@@ -147,10 +148,12 @@ const openDialog = (item: CarouselItem) => {
         tone="accent"
       >
         Перейти
-        <GIcon
-          name="open-in-new"
-          size="1em"
-        />
+        <template #append>
+          <GIcon
+            name="open-in-new"
+            size="1em"
+          />
+        </template>
       </GLink>
     </template>
   </GDialog>
