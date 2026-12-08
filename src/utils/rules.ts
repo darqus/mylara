@@ -211,13 +211,11 @@ export const birthDateAgeRangeRule =
     const birthDate = new Date(year, month, day)
 
     // Only proceed if date is valid
-    if (
-      !(
-        birthDate.getFullYear() === year &&
-        birthDate.getMonth() === month &&
-        birthDate.getDate() === day
-      )
-    ) {
+    if (!(
+      birthDate.getFullYear() === year &&
+      birthDate.getMonth() === month &&
+      birthDate.getDate() === day
+    )) {
       return message || 'Введите корректную дату'
     }
 

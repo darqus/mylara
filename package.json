@@ -23,13 +23,13 @@
     "deploy": "npm run update-env && npm run build && cp .nojekyll dist/ && gh-pages -d dist"
   },
   "dependencies": {
-    "@grid-ui/vue": "^0.8.0",
-    "firebase": "^11.10.0",
-    "vue": "^3.5.44",
+    "@grid-ui/vue": "^0.9.0",
+    "firebase": "^13.4.0",
+    "vue": "^3.5.47",
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vitest/coverage-v8": "^5.0.5",
     "@vue/test-utils": "^2.5.1",
@@ -38,15 +38,15 @@
     "firebase-admin": "^14.5.0",
     "gh-pages": "^6.1.1",
     "happy-dom": "^21.0.4",
-    "oxfmt": "^0.75.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.90.0",
     "postcss": "^8.5.31",
     "postcss-scss": "^4.0.9",
     "sass": "^1.93.2",
-    "stylelint": "^17.16.0",
+    "stylelint": "^18.2.0",
     "stylelint-config-recess-order": "^7.9.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.7",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.0.5",
     "vue-tsc": "^3.2.5"
@@ -57,5 +57,10 @@
     "yarn": ">= 1.21.1"
   },
   "keywords": [],
-  "packageManager": "npm@10.9.2"
+  "packageManager": "npm@10.9.2",
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "glob": "^15.0.2",
+    "minimatch": "^11.0.11"
+  }
 }

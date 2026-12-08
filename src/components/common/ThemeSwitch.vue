@@ -15,16 +15,23 @@ withDefaults(
 )
 
 const { preference, set } = useAppTheme()
+
+function handleUpdate(value: unknown) {
+  if (value === 'light' || value === 'dark' || value === 'auto') {
+    set(value)
+  }
+}
 </script>
 
 <template>
   <GThemeSwitch
-    :auto-label="'Системная'"
-    :dark-label="'Тёмная'"
-    :light-label="'Светлая'"
     :model-value="preference"
     :size="size"
+    active-style="solid"
     aria-label="Тема оформления"
-    @update:model-value="set"
+    auto-label="Системная"
+    dark-label="Тёмная"
+    light-label="Светлая"
+    @update:model-value="handleUpdate"
   />
 </template>

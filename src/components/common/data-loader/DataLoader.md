@@ -55,8 +55,8 @@ import DataLoader from 'src/components/common/DataLoader.vue'
 </template>
 
 <script setup>
-  import { ref } from 'vue'
   import DataLoader from 'src/components/common/DataLoader.vue'
+  import { ref } from 'vue'
 
   const isLoading = ref(false)
   const hasError = ref(false)
@@ -150,8 +150,9 @@ import DataLoader from 'src/components/common/DataLoader.vue'
 
 <script setup>
   import { useQuery } from 'some-query-library'
-  import DataLoader from '@/components/common/DataLoader.vue'
+
   import PostsList from '@/components/blogs/PostsList.vue'
+  import DataLoader from '@/components/common/DataLoader.vue'
 
   const posts = useQuery({
     queryKey: ['posts'],
