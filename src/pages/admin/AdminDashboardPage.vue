@@ -48,12 +48,6 @@ async function loadCollectionStats() {
   }
 }
 
-const tones = ['accent', 'success', 'warning', 'danger', 'neutral'] as const
-
-function getToneForCollection(name: string) {
-  return tones[name.length % tones.length] ?? 'accent'
-}
-
 function navigateToCollection(collectionName: string) {
   void router.push({
     name: 'admin-collection',
@@ -92,7 +86,7 @@ function navigateToCollection(collectionName: string) {
           <!-- Статистика количества записей -->
           <GChip
             v-if="collectionStats[collection.name] !== undefined"
-            :tone="getToneForCollection(collection.name)"
+            tone="neutral"
           >
             {{ formatRecordsCount(collectionStats[collection.name] ?? 0) }}
           </GChip>
