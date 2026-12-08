@@ -1,3 +1,13 @@
 .admin-menu-item {
-  --g-item-pad: var(--g-gap-4);
+  --g-item-main-fill: transparent;
+
+  &.g-item--selected {
+    .g-item__prepend {
+      color: var(--g-accent);
+    }
+
+    .g-item__content {
+      font-weight: var(--g-font-weight-medium);
+    }
+  }
 }

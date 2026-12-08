@@ -2,6 +2,7 @@
 import {
   GDrawer,
   GHeader,
+  GIcon,
   GIconButton,
   GLayout,
   GList,
@@ -73,8 +74,6 @@ async function handleLogout() {
             {{ currentUser.email }}
           </span>
 
-          <span class="admin-layout__version">Версия {{ version }}</span>
-
           <GIconButton
             icon="logout"
             label="Выйти"
@@ -90,16 +89,24 @@ async function handleLogout() {
       class="admin-layout__drawer"
       show-if-above
     >
-      <h2 class="admin-layout__menu-title">Управление данными</h2>
+      <div class="admin-layout__brand">
+        <span class="admin-layout__brand-icon">
+          <GIcon name="settings" />
+        </span>
+        <div class="admin-layout__brand-text">
+          <span class="admin-layout__brand-title">Админка</span>
+          <span class="admin-layout__version">Версия {{ version }}</span>
+        </div>
+      </div>
 
-      <GList>
+      <div class="admin-layout__section-title">Управление данными</div>
+
+      <GList density="dense">
         <AdminMenuItem
           :link="ROUTE_PATH.ADMIN"
           icon="settings"
           title="На главную Админки"
         />
-
-        <GSeparator />
 
         <AdminMenuItem
           v-for="collection in collections"
@@ -108,9 +115,11 @@ async function handleLogout() {
           :link="`${ROUTE_PATH.ADMIN_COLLECTION_PREFIX}${collection.name}`"
           :title="collection.label"
         />
+      </GList>
 
-        <GSeparator />
+      <GSeparator inset="md" />
 
+      <GList density="dense">
         <AdminMenuItem
           :link="ROUTE_PATH.ROOT"
           icon="home"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GButton, GIcon, GItem } from '@grid-ui/vue'
+import { GIcon, GItem } from '@grid-ui/vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -48,18 +48,17 @@ function go() {
 </script>
 
 <template>
-  <GItem class="admin-menu-item">
-    <GButton
-      :tone="isActive ? 'accent' : 'neutral'"
-      :variant="isActive ? 'solid' : 'soft'"
-      align="left"
-      block
-      @click="go"
-    >
-      <template #prepend>
-        <GIcon :name="icon" />
-      </template>
-      {{ title }}
-    </GButton>
+  <GItem
+    :current="isActive"
+    :selected="isActive"
+    class="admin-menu-item"
+    size="sm"
+    interactive
+    @click="go"
+  >
+    <template #prepend>
+      <GIcon :name="icon" />
+    </template>
+    {{ title }}
   </GItem>
 </template>

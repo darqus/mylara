@@ -1,6 +1,46 @@
 .admin-layout {
   &__drawer {
+    gap: var(--g-gap-4);
     align-content: start;
+    padding: var(--g-gap-8);
+  }
+
+  &__brand {
+    display: flex;
+    gap: var(--g-gap-8);
+    align-items: center;
+    padding: var(--g-gap-8) var(--g-gap-12);
+  }
+
+  &__brand-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-radius: var(--g-control-radius-sm);
+  }
+
+  &__brand-text {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  &__brand-title {
+    font-weight: var(--g-font-weight-semibold);
+    line-height: var(--g-line-height-tight);
+  }
+
+  &__section-title {
+    padding: var(--g-gap-8) var(--g-gap-12) var(--g-gap-4);
+    font-size: var(--g-font-size-xs);
+    font-weight: var(--g-font-weight-semibold);
+    color: var(--g-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 
   &__toolbar-end {
@@ -21,12 +61,5 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  &__menu-title {
-    padding: var(--g-gap-8) var(--g-gap-16);
-    font-size: var(--g-font-size-sm);
-    font-weight: 600;
-    color: var(--g-text-secondary);
   }
 }
