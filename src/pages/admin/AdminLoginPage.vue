@@ -212,7 +212,10 @@ async function handleRegister() {
             </GCardSection>
 
             <GCardSection class="admin-login__theme">
-              <ThemeSwitch block />
+              <ThemeSwitch
+                block
+                icon-only
+              />
             </GCardSection>
 
             <GCardSection class="admin-login__hint"> Используйте свои учетные данные Firebase Auth </GCardSection>

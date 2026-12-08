@@ -111,7 +111,10 @@ async function handleLogout() {
 
           <div class="admin-layout__theme">
             <div class="admin-layout__menu-label">Тема оформления</div>
-            <ThemeSwitch block />
+            <ThemeSwitch
+              block
+              icon-only
+            />
           </div>
 
           <GMenuItem

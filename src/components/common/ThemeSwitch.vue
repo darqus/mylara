@@ -8,10 +8,12 @@ defineOptions({ name: 'ThemeSwitch' })
 withDefaults(
   defineProps<{
     block?: boolean
+    iconOnly?: boolean
     size?: 'sm' | 'md'
   }>(),
   {
     block: false,
+    iconOnly: false,
     size: 'md',
   }
 )
@@ -28,6 +30,7 @@ function handleUpdate(value: unknown) {
 <template>
   <GThemeSwitch
     :block="block"
+    :icon-only="iconOnly"
     :model-value="preference"
     :size="size"
     active-style="soft"
