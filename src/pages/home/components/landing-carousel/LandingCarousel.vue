@@ -1,100 +1,53 @@
 <script setup lang="ts">
 import type { CarouselItem } from '@/services/carousel.service'
 
-import './scss/landing-carousel.scss'
-
-import { onMounted, ref } from 'vue'
+import {
+  GButton,
+  GCard,
+  GCardSection,
+  GCarousel,
+  GCarouselSlide,
+  GDialog,
+  GIcon,
+  GImg,
+  GLink,
+  GSeparator,
+  sanitizeHtml,
+  useViewport,
+} from '@grid-ui/vue'
+import { computed, ref } from 'vue'
 
 import DataLoader from '@/components/common/data-loader/DataLoader.vue'
-import { useDevice } from '@/composables/useDevice'
-import { useImageErrorHandling } from '@/composables/useImageErrorHandling'
 import { getCarouselItems } from '@/services/carousel.service'
 
-const { isMobile } = useDevice()
+const { width } = useViewport()
 
-const { handleImageError, handleImageLoad } = useImageErrorHandling()
-const currentIndex = ref(0)
+// Карточка занимает примерно 300px; число колонок следует за шириной окна.
+const slidesPerView = computed(() => {
+  if (width.value < 600) {
+    return 1
+  }
+
+  if (width.value < 1024) {
+    return 2
+  }
+
+  if (width.value < 1440) {
+    return 3
+  }
+
+  return 4
+})
+
 const showDialog = ref(false)
 const selectedItem = ref<CarouselItem | null>(null)
-const carouselRef = ref<HTMLElement | null>(null)
-const activeItemId = ref<number | string | null>(null)
-const touchStartX = ref()
-const touchEndX = ref()
 
-const openDialog = ({ id, img, label, link, info }: CarouselItem) => {
-  selectedItem.value = {
-    id,
-    img,
-    label,
-    link,
-    info,
-  }
+const asItems = (data: unknown): CarouselItem[] => (Array.isArray(data) ? (data as CarouselItem[]) : [])
+
+const openDialog = (item: CarouselItem) => {
+  selectedItem.value = item
   showDialog.value = true
-  activeItemId.value = id
 }
-
-const nextItem = (items: CarouselItem[]) => {
-  if (currentIndex.value < items.length - 1) {
-    currentIndex.value++
-    scrollToCurrentItem()
-  }
-}
-
-const prevItem = () => {
-  if (currentIndex.value > 0) {
-    currentIndex.value--
-    scrollToCurrentItem()
-  }
-}
-
-const scrollToCurrentItem = () => {
-  const container = document.querySelector('.carousel-items-container')
-  const items = document.querySelectorAll('.carousel-card-container')
-  const currentItem = items[currentIndex.value]
-
-  if (container && currentItem) {
-    const itemWidth = currentItem.clientWidth
-
-    container.scrollTo({
-      left: itemWidth * currentIndex.value,
-      behavior: 'smooth',
-    })
-  }
-}
-
-// Обработчики touch-событий для свайпа
-const handleTouchStart = (event: TouchEvent) => {
-  touchStartX.value = event?.touches[0]?.clientX
-}
-
-const handleTouchEnd = (event: TouchEvent, items: CarouselItem[]) => {
-  if (event.changedTouches && event.changedTouches.length > 0) {
-    touchEndX.value = event?.changedTouches[0]?.clientX
-
-    const diffX = touchStartX.value - touchEndX.value
-
-    // Если свайп был достаточно длинным (более 50px)
-    if (Math.abs(diffX) > 50) {
-      if (diffX > 0) {
-        // Свайп влево - следующий элемент
-        nextItem(items)
-      } else {
-        // Свайп вправо - предыдущий элемент
-        prevItem()
-      }
-    }
-  }
-}
-
-onMounted(() => {
-  if (carouselRef.value) {
-    carouselRef.value.addEventListener('touchstart', handleTouchStart, {
-      passive: true,
-    })
-
-    // touchend обработчик будет добавлен в шаблоне с передачей данных
-  }
-})
 </script>
 
 <template>
@@ -103,131 +56,102 @@ onMounted(() => {
     data-key="items"
   >
     <template #content="{ data: items }">
-      <div class="landing-carousel carousel-wrapper relative-position">
-        <q-btn
-          v-if="!isMobile"
-          :disable="currentIndex === 0"
-          class="carousel-nav-btn carousel-prev-btn"
-          color="primary"
-          icon="chevron_left"
-          round
-          @click="prevItem"
-        />
-
-        <div
-          ref="carouselRef"
-          class="carousel-items-container q-py-lg q-my-sm"
-          @touchend="(e) => handleTouchEnd(e, Array.isArray(items) ? items : [])"
+      <section
+        aria-label="Каталог"
+        class="landing-carousel"
+      >
+        <GCarousel
+          :gap="16"
+          :slides-per-view="slidesPerView"
+          navigation="none"
+          arrows
+          swipe
         >
-          <div
-            v-for="{ id, img, label, link, info } in Array.isArray(items) ? items : []"
-            :key="id"
-            class="carousel-card-container"
+          <GCarouselSlide
+            v-for="item in asItems(items)"
+            :key="item.id"
+            :label="item.label"
           >
-            <q-card
-              :class="[{ active: activeItemId === id }]"
-              class="cursor-pointer my-card carousel-item-card"
-              @click="openDialog({ id, img, label, link, info })"
+            <GCard
+              class="landing-carousel__card"
+              padding="none"
             >
-              <img
-                :src="img"
-                style="width: 100%; aspect-ratio: 3/4; object-fit: cover"
-                @error="handleImageError"
-                @load="handleImageLoad"
-              />
-              <q-card-section class="description-wrapper text-center q-pb-sm">
-                <div class="text-label text-subtitle2 q-mb-sm">
-                  {{ label }}
-                </div>
-                <div class="btn-more">
-                  <q-btn
-                    class="more-details-btn"
-                    color="primary"
-                    icon-right="arrow_forward"
+              <div
+                class="landing-carousel__trigger"
+                role="button"
+                tabindex="0"
+                @click="openDialog(item)"
+                @keydown.enter="openDialog(item)"
+                @keydown.space.prevent="openDialog(item)"
+              >
+                <GImg
+                  :alt="item.label"
+                  :src="item.img"
+                  fit="cover"
+                  ratio="3 / 4"
+                />
+                <GCardSection class="landing-carousel__body">
+                  <span class="landing-carousel__label">{{ item.label }}</span>
+                  <GButton
                     label="Подробнее"
                     size="sm"
-                    no-caps
-                    outline
-                    @click.stop="openDialog({ id, img, label, link, info })"
-                  />
-                </div>
-              </q-card-section>
-            </q-card>
-          </div>
-        </div>
-
-        <q-btn
-          v-if="!isMobile"
-          :disable="currentIndex === (Array.isArray(items) ? items.length : 0) - 1"
-          class="carousel-nav-btn carousel-next-btn"
-          color="primary"
-          icon="chevron_right"
-          round
-          @click="nextItem(Array.isArray(items) ? items : [])"
-        />
-      </div>
+                    variant="soft"
+                    @click.stop="openDialog(item)"
+                  >
+                    <template #append>
+                      <GIcon
+                        name="chevron-right"
+                        size="1em"
+                      />
+                    </template>
+                  </GButton>
+                </GCardSection>
+              </div>
+            </GCard>
+          </GCarouselSlide>
+        </GCarousel>
+      </section>
     </template>
   </DataLoader>
-  <q-dialog
+
+  <GDialog
     v-model="showDialog"
-    @hide="activeItemId = null"
+    size="md"
+    title="Подробнее"
+    show-close
   >
-    <q-card
+    <div
       v-if="selectedItem"
-      class="dialog-standard"
+      class="landing-carousel__dialog"
     >
-      <!-- Изображение в заголовке карточки -->
-      <!-- <q-img
-        :src="selectedItem.img"
-        fit="cover"
-        @error="handleImageError"
-      /> -->
+      <h3 class="landing-carousel__dialog-title">
+        {{ selectedItem.label }}
+      </h3>
 
-      <!-- Описание -->
-      <q-card-section v-if="selectedItem.label">
-        <div class="text-body1">
-          {{ selectedItem.label }}
-        </div>
-      </q-card-section>
-
-      <!-- Информация о элементе -->
-      <q-card-section
+      <div
         v-if="selectedItem.info"
-        class="q-pt-none"
+        class="landing-carousel__info"
+        v-html="sanitizeHtml(selectedItem.info)"
+      />
+
+      <GSeparator />
+
+      <p class="landing-carousel__id">ID элемента: {{ selectedItem.id }}</p>
+    </div>
+
+    <template #actions>
+      <GLink
+        v-if="selectedItem?.link"
+        :href="selectedItem.link"
+        target="_blank"
+        tone="accent"
       >
-        <div
-          class="text-body2 text-grey-7"
-          v-html="selectedItem.info"
+        Перейти
+        <GIcon
+          name="open-in-new"
+          size="1em"
         />
-
-        <!-- Дополнительные детали -->
-        <q-separator class="q-my-md" />
-
-        <div class="text-caption text-grey-6">ID элемента: {{ selectedItem.id }}</div>
-      </q-card-section>
-
-      <!-- Действия -->
-      <q-card-actions align="between">
-        <q-btn
-          v-if="selectedItem.link"
-          :href="selectedItem.link"
-          color="primary"
-          icon="open_in_new"
-          label="Перейти"
-          target="_blank"
-          dense
-          no-caps
-          outline
-        />
-        <q-btn
-          v-close-popup
-          color="red-6"
-          icon-right="close"
-          dense
-          no-caps
-          outline
-        />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
+      </GLink>
+    </template>
+  </GDialog>
 </template>

@@ -1,13 +1,54 @@
-// AdminDashboardPage component styles
 .admin-dashboard {
+  display: grid;
+  gap: var(--g-gap-8);
+  align-content: start;
+  padding: var(--g-gap-16);
+
+  &__title {
+    font-size: var(--g-font-size-xl);
+  }
+
+  &__subtitle {
+    color: var(--g-text-secondary);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--g-gap-16);
+    margin-block-start: var(--g-gap-16);
+  }
+
   &__card {
+    cursor: pointer;
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease;
 
-    &:hover {
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    &:hover,
+    &:focus-visible {
+      box-shadow: var(--g-shadow-2);
       transform: translateY(-2px);
     }
+  }
+
+  &__card-body {
+    display: grid;
+    gap: var(--g-gap-8);
+    justify-items: center;
+    text-align: center;
+  }
+
+  &__icon {
+    color: var(--g-accent);
+  }
+
+  &__card-title {
+    font-size: var(--g-font-size-lg);
+  }
+
+  &__card-text {
+    font-size: var(--g-font-size-sm);
+    color: var(--g-text-secondary);
   }
 }

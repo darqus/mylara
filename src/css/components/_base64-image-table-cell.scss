@@ -23,7 +23,7 @@
     position: relative;
     border-radius: 6px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    // border: 1px solid var(--q-grey-4);
+    // border: 1px solid var(--g-border-strong);
     transition: all 0.2s ease;
 
     &--clickable {
@@ -49,8 +49,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--q-grey-2);
-    border: 1px solid var(--q-grey-4);
+    background-color: var(--g-surface-muted);
+    border: 1px solid var(--g-border-strong);
     border-radius: 6px;
     transition: all 0.2s ease;
 
@@ -60,7 +60,7 @@
   }
 
   &__error {
-    background-color: var(--q-red-1);
-    border-color: var(--q-red-3);
+    background-color: color-mix(in srgb, var(--g-danger) 12%, var(--g-bg));
+    border-color: var(--g-danger);
   }
 }

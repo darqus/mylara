@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ru">
   <head>
-    <title><%= productName %></title>
+    <title>MYLARA</title>
 
     <meta charset="utf-8" />
     <meta
       name="description"
-      content="<%= productDescription %>"
+      content="Косметика по уходу за лицом"
     />
     <meta
       name="format-detection"
@@ -18,15 +18,8 @@
     />
     <meta
       name="viewport"
-      content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width<% if (ctx.mode.cordova || ctx.mode.capacitor) { %>, viewport-fit=cover<% } %>"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <!-- CSP temporarily disabled for debugging -->
-    <!--
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; upgrade-insecure-requests"
-    />
-    -->
 
     <!-- Базовые SEO мета-теги -->
     <meta
@@ -45,11 +38,11 @@
     />
     <meta
       property="og:title"
-      content="<%= productName %>"
+      content="MYLARA"
     />
     <meta
       property="og:description"
-      content="<%= productDescription %>"
+      content="Косметика по уходу за лицом"
     />
     <meta
       property="og:site_name"
@@ -63,17 +56,17 @@
     />
     <meta
       name="twitter:title"
-      content="<%= productName %>"
+      content="MYLARA"
     />
     <meta
       name="twitter:description"
-      content="<%= productDescription %>"
+      content="Косметика по уходу за лицом"
     />
 
     <link
       rel="icon"
       type="image/svg+xml"
-      href="favicon.svg"
+      href="/favicon.svg"
     />
 
     <!-- GitHub Pages SPA routing script -->
@@ -92,6 +85,10 @@
     </script>
   </head>
   <body>
-    <!-- quasar:entry-point -->
+    <div id="app"></div>
+    <script
+      type="module"
+      src="/src/main.ts"
+    ></script>
   </body>
 </html>

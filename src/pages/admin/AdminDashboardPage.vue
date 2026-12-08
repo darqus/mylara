@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useQuasar } from 'quasar'
+import { GChip, GCard, GCardSection, GIcon, GPage, notify } from '@grid-ui/vue'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -9,7 +9,6 @@ import { formatRecordsCount } from '@/utils/pluralization'
 
 defineOptions({ name: 'AdminDashboardPage' })
 
-const $q = useQuasar()
 const router = useRouter()
 
 const collections = getAllCollections()
@@ -42,19 +41,17 @@ async function loadCollectionStats() {
     )
   } catch (error) {
     console.error('Ошибка загрузки статистики коллекций:', error)
-    $q.notify({
-      type: 'negative',
+    notify({
+      tone: 'error',
       message: 'Ошибка загрузки статистики',
-      position: 'top',
     })
   }
 }
 
-function getColorForCollection(name: string): string {
-  const colors = ['primary', 'secondary', 'accent', 'positive', 'negative', 'info', 'warning']
-  const index = name.length % colors.length
+const tones = ['accent', 'success', 'warning', 'danger', 'neutral'] as const
 
-  return colors[index] ?? 'primary'
+function getToneForCollection(name: string) {
+  return tones[name.length % tones.length] ?? 'accent'
 }
 
 function navigateToCollection(collectionName: string) {
@@ -66,59 +63,45 @@ function navigateToCollection(collectionName: string) {
 </script>
 
 <template>
-  <q-page class="q-pa-md">
-    <div class="text-h4 q-mb-md">Панель администратора</div>
+  <GPage class="admin-dashboard">
+    <h1 class="admin-dashboard__title">Панель администратора</h1>
 
-    <div class="text-subtitle1 q-mb-lg text-grey-7">Добро пожаловать в админку для управления базой данных</div>
+    <p class="admin-dashboard__subtitle">Добро пожаловать в админку для управления базой данных</p>
 
-    <div class="row q-gutter-md">
-      <div
+    <div class="admin-dashboard__grid">
+      <GCard
         v-for="collection in collections"
         :key="collection.name"
-        class="col-12 col-sm-6 col-md-3"
+        class="admin-dashboard__card"
+        role="button"
+        tabindex="0"
+        @click="navigateToCollection(collection.name)"
+        @keydown.enter="navigateToCollection(collection.name)"
       >
-        <q-card
-          v-ripple
-          class="admin-dashboard__card cursor-pointer"
-          clickable
-          @click="navigateToCollection(collection.name)"
-        >
-          <q-card-section class="text-center">
-            <q-icon
-              :name="collection.icon"
-              class="q-mb-md"
-              color="primary"
-              size="48px"
-            />
-            <div class="text-h6">
-              {{ collection.label }}
-            </div>
-            <div class="text-body2 text-grey-6 q-mb-sm">Управление записями {{ collection.label.toLowerCase() }}</div>
+        <GCardSection class="admin-dashboard__card-body">
+          <GIcon
+            :name="collection.icon"
+            class="admin-dashboard__icon"
+            size="48px"
+          />
+          <h2 class="admin-dashboard__card-title">
+            {{ collection.label }}
+          </h2>
+          <p class="admin-dashboard__card-text">Управление записями {{ collection.label.toLowerCase() }}</p>
 
-            <!-- Статистика количества записей -->
-            <div class="q-mt-md">
-              <q-chip
-                v-if="collectionStats[collection.name] !== undefined"
-                :color="getColorForCollection(collection.name)"
-                :label="formatRecordsCount(collectionStats[collection.name] ?? 0)"
-                text-color="white"
-                dense
-              />
-              <q-chip
-                v-else
-                color="grey-5"
-                label="Загрузка..."
-                text-color="white"
-                dense
-              />
-            </div>
-          </q-card-section>
-        </q-card>
-      </div>
+          <!-- Статистика количества записей -->
+          <GChip
+            v-if="collectionStats[collection.name] !== undefined"
+            :label="formatRecordsCount(collectionStats[collection.name] ?? 0)"
+            :tone="getToneForCollection(collection.name)"
+          />
+          <GChip
+            v-else
+            label="Загрузка..."
+            tone="neutral"
+          />
+        </GCardSection>
+      </GCard>
     </div>
-  </q-page>
+  </GPage>
 </template>
-
-<style lang="scss">
-// Styles moved to /src/css/components/_admin-dashboard.scss
-</style>

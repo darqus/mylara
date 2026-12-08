@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GButton, GCircularProgress, GExpansionItem, GIcon, GIconButton, GImg, GTextarea } from '@grid-ui/vue'
 import { computed, ref, watch } from 'vue'
 
 import { type Base64ImageOptions, useBase64Image } from '@/composables/useBase64Image'
@@ -231,7 +232,7 @@ function downloadAsFile() {
         ref="fileInput"
         :disabled="disabled"
         accept="image/*"
-        style="display: none"
+        class="base64-image-uploader__input"
         type="file"
         @change="handleFileSelect"
       />
@@ -241,61 +242,56 @@ function downloadAsFile() {
         v-if="showPreview && previewUrl"
         class="base64-image-uploader__preview"
       >
-        <q-img
+        <GImg
           :alt="fileName"
           :src="previewUrl"
-          class="rounded-borders"
-          style="max-width: 100%; max-height: 300px"
+          class="base64-image-uploader__preview-image"
+          fit="contain"
         />
 
         <div class="base64-image-uploader__info">
-          <div class="text-caption text-grey-7">
-            {{ fileName }}
-          </div>
-          <div class="text-caption text-grey-6">
-            {{ formatFileSize(fileSize) }}
-          </div>
+          <span>{{ fileName }}</span>
+          <span class="base64-image-uploader__muted">{{ formatFileSize(fileSize) }}</span>
         </div>
 
         <!-- Кнопки действий -->
         <div class="base64-image-uploader__actions">
-          <q-btn
+          <GButton
             v-if="allowCopy"
-            :color="showCopySuccess ? 'positive' : 'primary'"
-            :icon="showCopySuccess ? 'check' : 'content_copy'"
             :label="showCopySuccess ? 'Скопировано' : 'Копировать Base64'"
+            :tone="showCopySuccess ? 'success' : 'accent'"
             size="sm"
-            dense
-            outline
+            variant="soft"
             @click.stop="copyToClipboard"
           >
-            <q-tooltip>Копировать base64 строку в буфер обмена</q-tooltip>
-          </q-btn>
+            <template #prepend>
+              <GIcon :name="showCopySuccess ? 'check' : 'content-copy'" />
+            </template>
+          </GButton>
 
-          <q-btn
-            color="secondary"
-            icon="download"
+          <GButton
             label="Скачать"
             size="sm"
-            dense
-            outline
+            variant="soft"
             @click.stop="downloadAsFile"
           >
-            <q-tooltip>Скачать изображение как файл</q-tooltip>
-          </q-btn>
+            <template #prepend>
+              <GIcon name="download" />
+            </template>
+          </GButton>
 
-          <q-btn
+          <GButton
             v-if="!disabled"
-            color="negative"
-            icon="delete"
             label="Удалить"
             size="sm"
-            dense
-            outline
+            tone="danger"
+            variant="soft"
             @click.stop="removeImage"
           >
-            <q-tooltip>Удалить изображение</q-tooltip>
-          </q-btn>
+            <template #prepend>
+              <GIcon name="delete" />
+            </template>
+          </GButton>
         </div>
       </div>
 
@@ -304,17 +300,14 @@ function downloadAsFile() {
         v-else
         class="base64-image-uploader__placeholder"
       >
-        <q-icon
-          color="grey-5"
+        <GIcon
           name="image"
           size="48px"
         />
-        <div class="text-h6 text-grey-7 q-mt-sm">
-          {{ placeholder || 'Загрузить изображение' }}
-        </div>
-        <div class="text-caption text-grey-6">Перетащите файл сюда или нажмите для выбора</div>
-        <div class="text-caption text-grey-5 q-mt-sm">Поддерживаемые форматы: {{ formattedAllowedTypes }}</div>
-        <div class="text-caption text-grey-5">Максимальный размер: {{ formatFileSize(maxSizeKB * 1024) }}</div>
+        <span class="base64-image-uploader__title">{{ placeholder || 'Загрузить изображение' }}</span>
+        <span class="base64-image-uploader__muted">Перетащите файл сюда или нажмите для выбора</span>
+        <span class="base64-image-uploader__muted">Поддерживаемые форматы: {{ formattedAllowedTypes }}</span>
+        <span class="base64-image-uploader__muted">Максимальный размер: {{ formatFileSize(maxSizeKB * 1024) }}</span>
       </div>
 
       <!-- Индикатор загрузки -->
@@ -322,68 +315,49 @@ function downloadAsFile() {
         v-if="loading"
         class="base64-image-uploader__overlay"
       >
-        <q-circular-progress
-          :thickness="0.2"
-          class="q-ma-md"
-          color="primary"
-          size="50px"
+        <GCircularProgress
+          :size="50"
           indeterminate
         />
-        <div class="text-body2 text-grey-8">Обработка изображения...</div>
+        <span>Обработка изображения...</span>
       </div>
     </div>
 
     <!-- Сообщения об ошибках -->
     <div
       v-if="error"
-      class="text-negative q-mt-sm"
+      class="base64-image-uploader__error"
     >
-      <q-icon
-        class="q-mr-xs"
-        name="error"
-      />
+      <GIcon name="error" />
       {{ error }}
     </div>
 
     <!-- Информация о base64 строке -->
     <div
       v-if="hasImage && base64Value"
-      class="base64-image-uploader__base64-info q-mt-sm"
+      class="base64-image-uploader__base64-info"
     >
-      <q-expansion-item
+      <GExpansionItem
         icon="code"
         label="Base64 строка"
-        dense
       >
-        <div class="q-pa-md bg-grey-1">
-          <q-input
-            :model-value="base64Value"
-            label="Base64 данные"
-            rows="3"
-            type="textarea"
-            filled
-            readonly
-          >
-            <template #append>
-              <q-btn
-                v-if="allowCopy"
-                :color="showCopySuccess ? 'positive' : 'primary'"
-                :icon="showCopySuccess ? 'check' : 'content_copy'"
-                dense
-                flat
-                round
-                @click="copyToClipboard"
-              >
-                <q-tooltip>Копировать в буфер обмена</q-tooltip>
-              </q-btn>
-            </template>
-          </q-input>
-        </div>
-      </q-expansion-item>
+        <GTextarea
+          :model-value="base64Value"
+          :rows="3"
+          label="Base64 данные"
+          readonly
+        >
+          <template #append>
+            <GIconButton
+              v-if="allowCopy"
+              :icon="showCopySuccess ? 'check' : 'content-copy'"
+              label="Копировать в буфер обмена"
+              variant="soft"
+              @click="copyToClipboard"
+            />
+          </template>
+        </GTextarea>
+      </GExpansionItem>
     </div>
   </div>
 </template>
-
-<style lang="scss">
-// Styles moved to /src/css/components/_base64-image-uploader.scss
-</style>

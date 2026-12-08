@@ -1,0 +1,136 @@
+@use "../breakpoints" as *;
+
+.landing-footer {
+  display: grid;
+  padding-block-end: var(--g-safe-bottom);
+  background: var(--g-surface);
+  border-block-start: 1px solid var(--g-border);
+
+  &__inner {
+    display: grid;
+    gap: var(--g-gap-24);
+    padding: var(--g-gap-16);
+  }
+
+  &__brand {
+    display: grid;
+    gap: var(--g-gap-8);
+    align-content: start;
+  }
+
+  &__logo {
+    width: 100px;
+    height: auto;
+  }
+
+  &__tagline,
+  &__version {
+    color: var(--g-text-secondary);
+  }
+
+  &__heading {
+    margin-block-end: var(--g-gap-8);
+    font-size: var(--g-font-size-lg);
+  }
+
+  &__contact-list,
+  &__social-grid {
+    display: grid;
+    gap: var(--g-gap-8);
+  }
+
+  &__contact {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--g-gap-8);
+    align-items: start;
+  }
+
+  &__contact-icon {
+    margin-block-start: 2px;
+    color: var(--g-accent);
+  }
+
+  &__contact-body {
+    display: grid;
+    gap: 2px;
+  }
+
+  &__contact-label {
+    font-size: var(--g-font-size-sm);
+    color: var(--g-text-secondary);
+  }
+
+  &__social-grid {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+
+  &__social-card {
+    text-align: center;
+  }
+
+  &__social-link {
+    display: grid;
+    gap: var(--g-gap-8);
+    justify-items: center;
+    color: inherit;
+  }
+
+  &__qr-fallback {
+    display: grid;
+    place-items: center;
+    block-size: 100px;
+    color: var(--g-text-secondary);
+    background-color: var(--g-surface-muted);
+  }
+
+  &__social-name {
+    font-size: var(--g-font-size-sm);
+    font-weight: 500;
+  }
+
+  &__bottom {
+    display: grid;
+    gap: var(--g-gap-8);
+    font-size: var(--g-font-size-sm);
+    color: var(--g-text-secondary);
+  }
+
+  &__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--g-gap-8);
+    align-items: center;
+  }
+
+  &__legal-link {
+    padding: 0;
+    color: var(--g-accent);
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @include respond-to("md") {
+    &__inner {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1.2fr)
+        minmax(0, 1.4fr);
+    }
+
+    &__separator,
+    &__bottom {
+      grid-column: 1 / -1;
+    }
+
+    &__bottom {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GIcon, GImg } from '@grid-ui/vue'
 import { computed } from 'vue'
 
 import { useBase64Image } from '@/composables/useBase64Image'
@@ -52,7 +53,7 @@ function handleClick() {
 
 <template>
   <div class="base64-image-table-cell">
-    <q-img
+    <GImg
       v-if="hasValidImage"
       :alt="alt"
       :class="{
@@ -66,30 +67,30 @@ function handleClick() {
       loading="lazy"
       @click="handleClick"
     >
-      <div
+      <template
         v-if="clickable"
-        class="base64-image-table-cell__overlay"
+        #overlay
       >
-        <q-icon
-          color="white"
-          name="zoom_in"
-          size="20px"
-        />
-      </div>
+        <div class="base64-image-table-cell__overlay">
+          <GIcon
+            name="zoom-in"
+            size="20px"
+          />
+        </div>
+      </template>
 
       <template #error>
         <div
           :style="imageSize"
           class="base64-image-table-cell__error"
         >
-          <q-icon
-            color="grey-5"
-            name="broken_image"
+          <GIcon
+            name="broken-image"
             size="24px"
           />
         </div>
       </template>
-    </q-img>
+    </GImg>
 
     <div
       v-else
@@ -99,15 +100,10 @@ function handleClick() {
       :style="imageSize"
       class="base64-image-table-cell__placeholder"
     >
-      <q-icon
+      <GIcon
         :name="showAs === 'icon' ? 'link' : 'image'"
-        color="grey-5"
         size="24px"
       />
     </div>
   </div>
 </template>
-
-<style lang="scss">
-// Styles moved to /src/css/components/_base64-image-table-cell.scss
-</style>

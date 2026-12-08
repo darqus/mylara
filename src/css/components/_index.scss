@@ -1,8 +1,16 @@
-// Import all component styles
-@import "image-table-cell";
-@import "image-uploader";
-@import "base64-image-uploader";
-@import "base64-image-table-cell";
-@import "admin-menu-item";
-@import "admin-dashboard";
-@import "dialog";
+@use "admin-dashboard";
+@use "admin-form";
+@use "admin-layout";
+@use "admin-menu-item";
+@use "base64-image-table-cell";
+@use "base64-image-uploader";
+@use "carousel";
+@use "data-loader";
+@use "dialog";
+@use "footer";
+@use "header";
+@use "image-table-cell";
+@use "image-uploader";
+@use "slider";
+@use "slogan";
+@use "table-settings-indicator";

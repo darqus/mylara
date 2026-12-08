@@ -1,0 +1,16 @@
+.data-loader {
+  &__error {
+    margin-block: var(--g-gap-16);
+  }
+
+  &__empty {
+    display: grid;
+    gap: var(--g-gap-12);
+    justify-items: start;
+  }
+
+  &__empty-text {
+    font-size: var(--g-font-size-lg);
+    color: var(--g-text-secondary);
+  }
+}

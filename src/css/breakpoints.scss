@@ -1,122 +1,36 @@
-// Quasar Breakpoints System
+@use "sass:map";
 
-// Заменяет обычные @media queries на систему body classes Quasar
+// Shared breakpoint scale, mirrored from Grid UI (`G_BREAKPOINTS`).
+$breakpoints: (
+  xs: 0,
+  sm: 600px,
+  md: 1024px,
+  lg: 1440px,
+  xl: 1920px,
+);
 
-// Миксины для точных breakpoints
+@function breakpoint($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error "Unknown breakpoint `#{$name}`.";
+  }
 
-@mixin screen-xs {
-  body.screen--xs & {
+  @return map.get($breakpoints, $name);
+}
+
+// Mobile first: applies styles from the breakpoint upwards.
+@mixin respond-to($name) {
+  @media (min-width: breakpoint($name)) {
     @content;
   }
 }
 
-@mixin screen-sm {
-  body.screen--sm & {
-    @content;
+// Exact complement of `respond-to()`.
+@mixin respond-below($name) {
+  @if $name == xs {
+    @error '`respond-below("xs")` has no range.';
   }
-}
 
-@mixin screen-md {
-  body.screen--md & {
+  @media (width < #{breakpoint($name)}) {
     @content;
-  }
-}
-
-@mixin screen-lg {
-  body.screen--lg & {
-    @content;
-  }
-}
-
-@mixin screen-xl {
-  body.screen--xl & {
-    @content;
-  }
-}
-
-// Миксины для диапазонов (меньше чем)
-@mixin screen-lt-sm {
-  body.screen--xs & {
-    @content;
-  }
-}
-
-@mixin screen-lt-md {
-  body.screen--xs &,
-  body.screen--sm & {
-    @content;
-  }
-}
-
-@mixin screen-lt-lg {
-  body.screen--xs &,
-  body.screen--sm &,
-  body.screen--md & {
-    @content;
-  }
-}
-
-@mixin screen-lt-xl {
-  body.screen--xs &,
-  body.screen--sm &,
-  body.screen--md &,
-  body.screen--lg & {
-    @content;
-  }
-}
-
-// Миксины для диапазонов (больше чем)
-@mixin screen-gt-xs {
-  body.screen--sm &,
-  body.screen--md &,
-  body.screen--lg &,
-  body.screen--xl & {
-    @content;
-  }
-}
-
-@mixin screen-gt-sm {
-  body.screen--md &,
-  body.screen--lg &,
-  body.screen--xl & {
-    @content;
-  }
-}
-
-@mixin screen-gt-md {
-  body.screen--lg &,
-  body.screen--xl & {
-    @content;
-  }
-}
-
-@mixin screen-gt-lg {
-  body.screen--xl & {
-    @content;
-  }
-}
-
-// Обратная совместимость со старым миксином
-@mixin breakpoint($size) {
-  @if $size == xs {
-    @include screen-xs {
-      @content;
-    }
-  } @else if $size == sm {
-    @include screen-sm {
-      @content;
-    }
-  } @else if $size == md {
-    @include screen-md {
-      @content;
-    }
-  } @else if $size == lg {
-    @include screen-lg {
-      @content;
-    }
-  } @else if $size == xl {
-    @include screen-xl {
-      @content;
-    }
   }
 }

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { CollectionConfig, FormField } from '@/types/admin'
-import type { QForm } from 'quasar'
+import type { GEditorControl } from '@grid-ui/vue'
 
+import { GButton, GCheckbox, GDialog, GEditor, GForm, GInput, GSelect, GTextarea } from '@grid-ui/vue'
 import { computed, ref, watch } from 'vue'
 
 import Base64ImageUploader from '@/components/common/Base64ImageUploader.vue'
@@ -26,10 +27,24 @@ type Emits = {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const formRef = ref<QForm>()
+const formRef = ref<InstanceType<typeof GForm>>()
 const formData = ref<Record<string, unknown>>({})
 
 const isEditing = computed(() => Boolean(props.item?.id))
+
+const editorControls: GEditorControl[] = [
+  'undo',
+  'redo',
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'quote',
+  'ul',
+  'ol',
+  'link',
+  'clear',
+]
 
 // Вспомогательная функция для получения base64 опций
 function getBase64ImageOptions(field: FormField) {
@@ -174,13 +189,21 @@ function getFieldRules(field: FormField) {
   return rules
 }
 
-function getInputType(fieldType: string): 'text' | 'email' | 'url' {
+function getInputType(fieldType: string): 'text' | 'email' | 'url' | 'number' | 'date' {
   if (fieldType === 'email') {
     return 'email'
   }
 
   if (fieldType === 'url') {
     return 'url'
+  }
+
+  if (fieldType === 'number') {
+    return 'number'
+  }
+
+  if (fieldType === 'date') {
+    return 'date'
   }
 
   return 'text'
@@ -212,195 +235,155 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <q-dialog
+  <GDialog
     :model-value="modelValue"
+    :title="isEditing ? 'Редактировать запись' : 'Создать запись'"
+    size="md"
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <q-card class="dialog-standard">
-      <q-card-section>
-        <div class="text-h6">
-          {{ isEditing ? 'Редактировать запись' : 'Создать запись' }}
-        </div>
-      </q-card-section>
-
-      <q-card-section class="q-pt-none">
-        <q-form
-          ref="formRef"
-          @submit="handleSubmit"
+    <GForm
+      ref="formRef"
+      @submit="handleSubmit"
+    >
+      <div class="admin-form">
+        <template
+          v-for="field in config?.fields || []"
+          :key="field.name"
         >
-          <div class="row">
-            <div
-              v-for="field in config?.fields || []"
-              :key="field.name"
-              class="col-12"
-            >
-              <!-- Текстовые поля -->
-              <q-input
-                v-if="['text', 'email', 'url'].includes(field.type)"
-                :label="field.label"
-                :model-value="String(formData[field.name] || '')"
-                :placeholder="field.placeholder"
-                :required="field.required"
-                :rules="getFieldRules(field)"
-                :type="getInputType(field.type)"
-                filled
-                @update:model-value="formData[field.name] = $event"
-              />
+          <!-- Текстовые поля -->
+          <GInput
+            v-if="['text', 'email', 'url'].includes(field.type)"
+            :label="field.label"
+            :model-value="String(formData[field.name] || '')"
+            :placeholder="field.placeholder"
+            :required="field.required"
+            :rules="getFieldRules(field)"
+            :type="getInputType(field.type)"
+            @update:model-value="formData[field.name] = $event"
+          />
 
-              <!-- Числовые поля -->
-              <q-input
-                v-else-if="field.type === 'number'"
-                :label="field.label"
-                :model-value="Number(formData[field.name] || 0)"
-                :placeholder="field.placeholder"
-                :required="field.required"
-                :rules="getFieldRules(field)"
-                type="number"
-                filled
-                @update:model-value="formData[field.name] = Number($event)"
-              />
+          <!-- Числовые поля -->
+          <GInput
+            v-else-if="field.type === 'number'"
+            :label="field.label"
+            :model-value="String(Number(formData[field.name] || 0))"
+            :placeholder="field.placeholder"
+            :required="field.required"
+            :rules="getFieldRules(field)"
+            type="number"
+            @update:model-value="formData[field.name] = Number($event)"
+          />
 
-              <!-- Текстовая область -->
-              <q-input
-                v-else-if="field.type === 'textarea'"
-                :label="field.label"
-                :model-value="String(formData[field.name] || '')"
-                :placeholder="field.placeholder"
-                :required="field.required"
-                :rules="getFieldRules(field)"
-                rows="4"
-                type="textarea"
-                filled
-                @update:model-value="formData[field.name] = $event"
-              />
+          <!-- Текстовая область -->
+          <GTextarea
+            v-else-if="field.type === 'textarea'"
+            :label="field.label"
+            :model-value="String(formData[field.name] || '')"
+            :placeholder="field.placeholder"
+            :required="field.required"
+            :rules="getFieldRules(field)"
+            @update:model-value="formData[field.name] = $event"
+          />
 
-              <!-- Редактор богатого текста -->
-              <div
-                v-else-if="field.type === 'editor'"
-                class="q-mb-md"
+          <!-- Редактор богатого текста -->
+          <GEditor
+            v-else-if="field.type === 'editor'"
+            :controls="editorControls"
+            :label="field.label"
+            :model-value="String(formData[field.name] || '')"
+            :placeholder="field.placeholder"
+            :required="field.required"
+            min-height="200px"
+            @update:model-value="formData[field.name] = $event"
+          />
+
+          <!-- Дата -->
+          <GInput
+            v-else-if="field.type === 'date'"
+            :label="field.label"
+            :model-value="String(formData[field.name] || '')"
+            :required="field.required"
+            :rules="getFieldRules(field)"
+            type="date"
+            @update:model-value="formData[field.name] = $event"
+          />
+
+          <!-- Булево значение -->
+          <GCheckbox
+            v-else-if="field.type === 'boolean'"
+            :label="field.label"
+            :model-value="Boolean(formData[field.name])"
+            @update:model-value="formData[field.name] = $event"
+          />
+
+          <!-- Выпадающий список -->
+          <GSelect
+            v-else-if="field.type === 'select'"
+            :label="field.label"
+            :model-value="formData[field.name] as never"
+            :options="field.options || []"
+            :placeholder="field.placeholder"
+            :required="field.required"
+            :rules="getFieldRules(field)"
+            @update:model-value="formData[field.name] = $event"
+          />
+
+          <!-- Загрузка изображений -->
+          <div
+            v-else-if="field.type === 'image'"
+            class="admin-form__block"
+          >
+            <span class="admin-form__label">
+              {{ field.label }}
+              <span
+                v-if="field.required"
+                class="admin-form__required"
               >
-                <div class="text-subtitle2 q-mb-sm">
-                  {{ field.label }}
-                  <span
-                    v-if="field.required"
-                    class="text-negative"
-                  >
-                    *
-                  </span>
-                </div>
-                <q-editor
-                  :model-value="String(formData[field.name] || '')"
-                  :placeholder="field.placeholder"
-                  :toolbar="[
-                    ['bold', 'italic', 'underline', 'strike'],
-                    ['quote', 'unordered', 'ordered'],
-                    ['left', 'center', 'right', 'justify'],
-                    ['undo', 'redo'],
-                    ['removeFormat', 'hr'],
-                  ]"
-                  min-height="200px"
-                  @update:model-value="formData[field.name] = $event"
-                />
-              </div>
-
-              <!-- Дата -->
-              <q-input
-                v-else-if="field.type === 'date'"
-                :label="field.label"
-                :model-value="String(formData[field.name] || '')"
-                :required="field.required"
-                :rules="getFieldRules(field)"
-                type="date"
-                filled
-                @update:model-value="formData[field.name] = $event"
-              />
-
-              <!-- Булево значение -->
-              <q-checkbox
-                v-else-if="field.type === 'boolean'"
-                :label="field.label"
-                :model-value="Boolean(formData[field.name])"
-                @update:model-value="formData[field.name] = $event"
-              />
-
-              <!-- Выпадающий список -->
-              <q-select
-                v-else-if="field.type === 'select'"
-                :label="field.label"
-                :model-value="formData[field.name]"
-                :options="field.options || []"
-                :placeholder="field.placeholder"
-                :required="field.required"
-                :rules="getFieldRules(field)"
-                emit-value
-                filled
-                map-options
-                @update:model-value="formData[field.name] = $event"
-              />
-
-              <!-- Загрузка изображений -->
-              <div
-                v-else-if="field.type === 'image'"
-                class="q-mb-md"
-              >
-                <div class="text-subtitle2 q-mb-sm">
-                  {{ field.label }}
-                  <span
-                    v-if="field.required"
-                    class="text-negative"
-                  >
-                    *
-                  </span>
-                </div>
-                <ImageUploader
-                  :model-value="formData[field.name] ? String(formData[field.name]) : null"
-                  @update:model-value="formData[field.name] = $event"
-                />
-              </div>
-
-              <!-- Загрузка Base64 изображений -->
-              <div
-                v-else-if="field.type === 'base64-image'"
-                class="q-mb-md"
-              >
-                <div class="text-subtitle2 q-mb-sm">
-                  {{ field.label }}
-                  <span
-                    v-if="field.required"
-                    class="text-negative"
-                  >
-                    *
-                  </span>
-                </div>
-                <Base64ImageUploader
-                  :model-value="formData[field.name] ? String(formData[field.name]) : null"
-                  v-bind="getBase64ImageOptions(field)"
-                  @update:model-value="formData[field.name] = $event"
-                />
-              </div>
-            </div>
+                *
+              </span>
+            </span>
+            <ImageUploader
+              :model-value="formData[field.name] ? String(formData[field.name]) : null"
+              @update:model-value="formData[field.name] = $event"
+            />
           </div>
-        </q-form>
-      </q-card-section>
 
-      <q-card-actions
-        align="right"
-        class="text-primary"
-      >
-        <q-btn
-          color="grey-6"
-          label="Отмена"
-          outline
-          @click="$emit('cancel')"
-        />
-        <q-btn
-          :loading="loading"
-          color="positive"
-          label="Сохранить"
-          outline
-          @click="handleSubmit"
-        />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
+          <!-- Загрузка Base64 изображений -->
+          <div
+            v-else-if="field.type === 'base64-image'"
+            class="admin-form__block"
+          >
+            <span class="admin-form__label">
+              {{ field.label }}
+              <span
+                v-if="field.required"
+                class="admin-form__required"
+              >
+                *
+              </span>
+            </span>
+            <Base64ImageUploader
+              :model-value="formData[field.name] ? String(formData[field.name]) : null"
+              v-bind="getBase64ImageOptions(field)"
+              @update:model-value="formData[field.name] = $event"
+            />
+          </div>
+        </template>
+      </div>
+    </GForm>
+
+    <template #actions>
+      <GButton
+        label="Отмена"
+        variant="soft"
+        @click="$emit('cancel')"
+      />
+      <GButton
+        :loading="loading"
+        label="Сохранить"
+        tone="success"
+        @click="handleSubmit"
+      />
+    </template>
+  </GDialog>
 </template>

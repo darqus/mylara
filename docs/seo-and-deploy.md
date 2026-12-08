@@ -2,8 +2,8 @@
 
 ## SEO
 
-- Meta tags via `Quasar.useMeta` + `src/utils/meta.ts`.
-- Canonical URLs and JSON-LD managed by `src/utils/seo-dom.ts` (router applies on navigation, boot applies organization schema).
+- Meta tags via the `usePageMeta` composable + `src/utils/meta.ts`.
+- Canonical URLs and JSON-LD managed by `src/utils/seo-dom.ts` (router applies on navigation, `main.ts` applies organization schema).
 - Base URL comes from router base / `import.meta.env.BASE_URL`.
 
 ## Deployment

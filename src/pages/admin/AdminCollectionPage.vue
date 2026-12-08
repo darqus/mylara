@@ -1,7 +1,27 @@
 <script setup lang="ts">
-import './scss/admin-collection-page.scss'
+import type { TableColumn } from '@/types/admin'
 
-import { useQuasar } from 'quasar'
+import {
+  GAvatar,
+  GButton,
+  GCard,
+  GCardSection,
+  GCheckbox,
+  GDialog,
+  GIcon,
+  GIconButton,
+  GInput,
+  GPage,
+  GPagination,
+  GSelect,
+  GSeparator,
+  GTable,
+  GTd,
+  GTh,
+  GTooltip,
+  GTr,
+  notify,
+} from '@grid-ui/vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -18,7 +38,6 @@ import { getCellText, getFieldType, getLayoutLabel } from './admin-cell-formatte
 
 defineOptions({ name: 'AdminCollectionPage' })
 
-const $q = useQuasar()
 const route = useRoute()
 
 const collectionName = computed(() => route.params.collection as string)
@@ -52,6 +71,34 @@ const selectedImageUrl = ref('')
 const editingItem = ref<Record<string, unknown> | null>(null)
 const itemToDelete = ref<Record<string, unknown> | null>(null)
 
+const columns = computed<TableColumn[]>(() => config.value?.columns ?? [])
+
+const gridColumns = computed(() => `48px repeat(${Math.max(columns.value.length, 1)}, minmax(140px, 1fr))`)
+
+const pageCount = computed(() =>
+  Math.max(1, Math.ceil(visibleItems.value.length / tableState.value.pagination.rowsPerPage))
+)
+
+const pagedItems = computed(() => {
+  const { page, rowsPerPage } = tableState.value.pagination
+  const start = (page - 1) * rowsPerPage
+
+  return visibleItems.value.slice(start, start + rowsPerPage)
+})
+
+const rowsPerPageOptions = [5, 10, 25, 50, 100].map((value) => ({
+  value,
+  label: String(value),
+}))
+
+const rowsPerPage = computed({
+  get: () => tableState.value.pagination.rowsPerPage,
+  set: (value: number | string) => {
+    tableState.value.pagination.rowsPerPage = Number(value)
+    tableState.value.pagination.page = 1
+  },
+})
+
 const searchInfo = computed(() => {
   if (!tableState.value.filter.trim()) {
     return `Всего записей: ${tableState.value.items.length}`
@@ -68,6 +115,71 @@ const deleteDialogText = computed(() => {
   return 'Вы действительно хотите удалить эту запись?'
 })
 
+const isSelected = (row: Record<string, unknown>) =>
+  tableState.value.selected.some((selected) => selected.id === row.id)
+
+const allSelected = computed(() => pagedItems.value.length > 0 && pagedItems.value.every(isSelected))
+
+const someSelected = computed(() => tableState.value.selected.length > 0 && !allSelected.value)
+
+function toggleSelect(row: Record<string, unknown>) {
+  const index = tableState.value.selected.findIndex((selected) => selected.id === row.id)
+
+  if (index >= 0) {
+    tableState.value.selected.splice(index, 1)
+  } else {
+    tableState.value.selected.push(row)
+  }
+}
+
+function toggleSelectAll(value: boolean) {
+  const ids = new Set(pagedItems.value.map((row) => row.id))
+
+  if (value) {
+    const missing = pagedItems.value.filter((row) => !isSelected(row))
+    tableState.value.selected.push(...missing)
+  } else {
+    tableState.value.selected = tableState.value.selected.filter((row) => !ids.has(row.id))
+  }
+}
+
+function cellValue(row: Record<string, unknown>, column: TableColumn): unknown {
+  return typeof column.field === 'function' ? column.field(row) : row[column.field]
+}
+
+function cellText(row: Record<string, unknown>, column: TableColumn): string {
+  const value = cellValue(row, column)
+
+  if (column.format) {
+    return column.format(value)
+  }
+
+  return getCellText(value)
+}
+
+function sortFor(column: string) {
+  const { sortBy, descending } = tableState.value.pagination
+
+  if (sortBy !== column) {
+    return null
+  }
+
+  return descending ? 'desc' : 'asc'
+}
+
+function toggleSort(column: string) {
+  const pagination = tableState.value.pagination
+
+  if (pagination.sortBy === column) {
+    pagination.descending = !pagination.descending
+  } else {
+    pagination.sortBy = column
+    pagination.descending = false
+  }
+
+  pagination.page = 1
+}
+
 onMounted(() => {
   applySettingsToTableState()
   void loadData()
@@ -82,10 +194,9 @@ watch(collectionName, (newCollection, oldCollection) => {
   applySettingsToTableState()
 
   if (config.value?.label) {
-    $q.notify({
-      type: 'info',
+    notify({
+      tone: 'info',
       message: `Переключено на: ${config.value.label}`,
-      position: 'top',
       timeout: 1000,
     })
   }
@@ -138,21 +249,6 @@ function applySettingsToTableState() {
   itemToDelete.value = null
 }
 
-/**
- * Обработчик запроса q-table (смена страницы / сортировки).
- * Данные клиентские, поэтому достаточно зафиксировать настройки.
- */
-function onRequest(props: {
-  pagination: {
-    page: number
-    rowsPerPage: number
-    sortBy?: string
-    descending?: boolean
-  }
-}) {
-  updatePagination(props.pagination)
-}
-
 function editItem(item: Record<string, unknown>) {
   editingItem.value = { ...item }
   showCreateDialog.value = true
@@ -179,10 +275,9 @@ function handleResetSettings() {
   tableState.value.filter = ''
   tableState.value.selected = []
 
-  $q.notify({
-    type: 'positive',
+  notify({
+    tone: 'success',
     message: 'Настройки таблицы сброшены',
-    position: 'top',
   })
 }
 
@@ -222,238 +317,245 @@ function showImageDialog(imageUrl: string) {
 </script>
 
 <template>
-  <q-page class="q-pa-md admin-collection-page">
-    <div class="row items-center justify-between q-mb-md">
+  <GPage class="admin-collection-page">
+    <div class="admin-collection-page__header">
       <div>
-        <div class="text-h4">
+        <h1 class="admin-collection-page__title">
           {{ config?.label || collectionName }}
-        </div>
-        <div class="text-subtitle1 text-grey-7">Управление записями в коллекции</div>
+        </h1>
+        <p class="admin-collection-page__subtitle">Управление записями в коллекции</p>
       </div>
 
-      <q-btn
-        color="primary"
-        icon="add"
+      <GButton
         label="Создать запись"
         @click="showCreateDialog = true"
-      />
+      >
+        <template #prepend>
+          <GIcon name="add" />
+        </template>
+      </GButton>
     </div>
 
     <!-- Фильтры и поиск -->
-    <q-card
-      class="q-mb-md"
-      bordered
-      flat
-    >
-      <q-card-section>
-        <div class="row q-gutter-md items-center">
-          <div class="col-12 col-md-6">
-            <q-input
-              v-model="tableState.filter"
-              debounce="300"
-              label="Поиск"
-              placeholder="Поиск по всем полям..."
-              clearable
-              filled
-            >
-              <template #append>
-                <q-icon name="search" />
-              </template>
-            </q-input>
-          </div>
-
-          <div class="col-auto">
-            <q-btn
-              color="secondary"
-              icon="refresh"
-              padding="12px"
-              size="md"
-              @click="loadData"
-            />
-          </div>
-
-          <div class="col-auto">
-            <q-btn
-              color="grey"
-              icon="settings_backup_restore"
-              padding="12px"
-              size="md"
-              @click="handleResetSettings"
-            >
-              <q-tooltip>Сбросить настройки таблицы</q-tooltip>
-            </q-btn>
-          </div>
-
-          <div
-            v-if="tableState.selected.length > 0"
-            class="col-auto"
+    <GCard class="admin-collection-page__filters">
+      <GCardSection>
+        <div class="admin-collection-page__filters-grid">
+          <GInput
+            v-model="tableState.filter"
+            :debounce="300"
+            label="Поиск"
+            placeholder="Поиск по всем полям..."
+            clearable
           >
-            <q-btn
-              :label="`Удалить (${tableState.selected.length})`"
-              color="negative"
-              icon="delete"
-              padding="12px"
-              size="md"
-              @click="confirmBulkDelete"
-            />
-          </div>
+            <template #append>
+              <GIcon name="search" />
+            </template>
+          </GInput>
 
-          <div class="col-auto text-grey-6">
+          <GIconButton
+            icon="refresh"
+            label="Обновить"
+            variant="soft"
+            @click="loadData"
+          />
+
+          <GTooltip text="Сбросить настройки таблицы">
+            <template #trigger="{ props: triggerProps }">
+              <GIconButton
+                v-bind="triggerProps"
+                icon="settings"
+                label="Сбросить настройки таблицы"
+                variant="soft"
+                @click="handleResetSettings"
+              />
+            </template>
+          </GTooltip>
+
+          <GButton
+            v-if="tableState.selected.length > 0"
+            :label="`Удалить (${tableState.selected.length})`"
+            tone="danger"
+            variant="soft"
+            @click="confirmBulkDelete"
+          >
+            <template #prepend>
+              <GIcon name="delete" />
+            </template>
+          </GButton>
+
+          <div class="admin-collection-page__search-info">
             {{ searchInfo }}
             <TableSettingsIndicator :settings="tableSettings" />
           </div>
         </div>
-      </q-card-section>
-    </q-card>
+      </GCardSection>
+    </GCard>
 
     <!-- Таблица данных -->
-    <q-table
-      v-model:pagination="tableState.pagination"
-      v-model:selected="tableState.selected"
-      :columns="config?.columns || []"
+    <GTable
+      :columns="gridColumns"
       :loading="tableState.loading"
-      :rows="visibleItems"
-      class="products-table"
-      row-key="id"
-      selection="multiple"
-      @request="onRequest"
+      class="admin-collection-page__table"
+      bordered
+      scroll
     >
-      <template #body-cell-actions="props">
-        <q-td :props="props">
-          <q-btn
-            color="primary"
-            icon="edit"
-            dense
-            flat
-            round
-            @click="editItem(props.row)"
-          >
-            <q-tooltip>Редактировать</q-tooltip>
-          </q-btn>
-          <q-btn
-            color="negative"
-            icon="delete"
-            dense
-            flat
-            round
-            @click="confirmDelete(props.row)"
-          >
-            <q-tooltip>Удалить</q-tooltip>
-          </q-btn>
-        </q-td>
-      </template>
-
-      <template #body-cell-img="props">
-        <q-td :props="props">
-          <Base64ImageTableCell
-            v-if="getFieldType(config, 'img') === 'base64-image'"
-            :alt="`${props.row.label || 'Продукт'} - изображение`"
-            :base64-src="props.value"
-            :clickable="true"
-            :size="70"
-            show-as="thumbnail"
-            @click="showImageDialog(props.value)"
+      <GTr class="admin-collection-page__head-row">
+        <GTh>
+          <GCheckbox
+            :indeterminate="someSelected"
+            :model-value="allSelected"
+            aria-label="Выбрать все"
+            @update:model-value="toggleSelectAll"
           />
-          <ImageTableCell
-            v-else
-            :alt="`${props.row.label || 'Продукт'} - изображение`"
-            :image-url="props.value"
+        </GTh>
+
+        <GTh
+          v-for="column in columns"
+          :key="column.name"
+          :sort="sortFor(column.name)"
+          :sortable="column.sortable !== false"
+          @sort="toggleSort(column.name)"
+        >
+          {{ column.label }}
+        </GTh>
+      </GTr>
+
+      <GTr
+        v-for="row in pagedItems"
+        :key="String(row.id)"
+        :selected="isSelected(row)"
+      >
+        <GTd>
+          <GCheckbox
+            :aria-label="`Выбрать запись ${String(row.id)}`"
+            :model-value="isSelected(row)"
+            @update:model-value="toggleSelect(row)"
           />
-        </q-td>
-      </template>
+        </GTd>
 
-      <template #body-cell-link="props">
-        <q-td :props="props">
-          <div class="text-center">
-            <q-icon
-              v-if="props.value"
-              color="primary"
-              name="link"
-              size="20px"
-            >
-              <q-tooltip>{{ props.value }}</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else
-              color="grey-4"
-              name="link_off"
-              size="20px"
-            >
-              <q-tooltip>Нет ссылки</q-tooltip>
-            </q-icon>
-          </div>
-        </q-td>
-      </template>
-
-      <template #body-cell-info="props">
-        <q-td :props="props">
+        <GTd
+          v-for="column in columns"
+          :key="column.name"
+          :align="column.align === 'right' ? 'end' : column.align === 'center' ? 'center' : 'start'"
+        >
+          <!-- Действия -->
           <div
-            :title="getCellText(props.value)"
-            class="info-cell-content"
+            v-if="column.name === 'actions'"
+            class="admin-collection-page__actions"
           >
-            {{ getCellText(props.value) }}
+            <GIconButton
+              icon="edit"
+              label="Редактировать"
+              variant="soft"
+              @click="editItem(row)"
+            />
+            <GIconButton
+              icon="delete"
+              label="Удалить"
+              tone="danger"
+              variant="soft"
+              @click="confirmDelete(row)"
+            />
           </div>
-        </q-td>
-      </template>
 
-      <template #body-cell-label="props">
-        <q-td :props="props">
-          {{ getCellText(props.value, 60) }}
-        </q-td>
-      </template>
+          <!-- Изображение -->
+          <template v-else-if="column.name === 'img'">
+            <Base64ImageTableCell
+              v-if="getFieldType(config, 'img') === 'base64-image'"
+              :alt="`${String(row.label || 'Продукт')} - изображение`"
+              :base64-src="String(cellValue(row, column) ?? '')"
+              :clickable="true"
+              :size="70"
+              show-as="thumbnail"
+              @click="showImageDialog(String(cellValue(row, column) ?? ''))"
+            />
+            <ImageTableCell
+              v-else
+              :alt="`${String(row.label || 'Продукт')} - изображение`"
+              :image-url="String(cellValue(row, column) ?? '')"
+            />
+          </template>
 
-      <template #body-cell-title="props">
-        <q-td :props="props">
-          {{ getCellText(props.value, 100) }}
-        </q-td>
-      </template>
+          <!-- Ссылка -->
+          <div
+            v-else-if="column.name === 'link'"
+            class="admin-collection-page__link"
+          >
+            <GTooltip
+              v-if="cellValue(row, column)"
+              :text="String(cellValue(row, column))"
+            >
+              <template #trigger="{ props: triggerProps }">
+                <GIcon
+                  v-bind="triggerProps"
+                  name="link"
+                  size="20px"
+                />
+              </template>
+            </GTooltip>
+            <GIcon
+              v-else
+              name="link-off"
+              size="20px"
+            />
+          </div>
 
-      <template #body-cell-subtitle="props">
-        <q-td :props="props">
-          {{ getCellText(props.value, 40) }}
-        </q-td>
-      </template>
+          <!-- Расположение текста -->
+          <template v-else-if="column.name === 'layout'">
+            {{ getLayoutLabel(config, cellValue(row, column)) }}
+          </template>
 
-      <template #body-cell-layout="props">
-        <q-td :props="props">
-          {{ getLayoutLabel(config, props.value) }}
-        </q-td>
-      </template>
-
-      <template #body-cell-image="props">
-        <q-td :props="props">
+          <!-- Изображения Base64 -->
           <Base64ImageTableCell
-            :alt="`Изображение ${props.row.id}`"
-            :base64="props.value"
+            v-else-if="column.name === 'image' || column.name === 'thumbnail'"
+            :alt="`Изображение ${String(row.id)}`"
+            :base64="String(cellValue(row, column) ?? '')"
             :clickable="true"
-            :size="60"
-            @click="showImageDialog(props.value)"
+            :size="column.name === 'thumbnail' ? 40 : 60"
+            @click="showImageDialog(String(cellValue(row, column) ?? ''))"
           />
-        </q-td>
-      </template>
 
-      <template #body-cell-thumbnail="props">
-        <q-td :props="props">
-          <Base64ImageTableCell
-            :alt="`Миниатюра ${props.row.id}`"
-            :base64="props.value"
-            :clickable="true"
-            :size="40"
-            @click="showImageDialog(props.value)"
-          />
-        </q-td>
-      </template>
+          <!-- Текстовое значение -->
+          <div
+            v-else
+            :title="cellText(row, column)"
+            class="admin-collection-page__cell"
+          >
+            {{ cellText(row, column) }}
+          </div>
+        </GTd>
+      </GTr>
 
-      <template #no-data>
-        <div class="full-width row flex-center text-grey-7 q-gutter-sm">
-          <q-icon
+      <template #empty>
+        <div class="admin-collection-page__empty">
+          <GIcon
             name="inbox"
             size="2em"
           />
           <span>Нет данных для отображения</span>
         </div>
       </template>
-    </q-table>
+    </GTable>
+
+    <!-- Пагинация -->
+    <div class="admin-collection-page__pagination">
+      <div class="admin-collection-page__pagination-info">
+        Страница {{ tableState.pagination.page }} из {{ pageCount }}
+      </div>
+
+      <GPagination
+        v-model="tableState.pagination.page"
+        :pages="pageCount"
+        aria-label="Пагинация таблицы"
+      />
+
+      <GSelect
+        v-model="rowsPerPage"
+        :options="rowsPerPageOptions"
+        aria-label="Записей на странице"
+        class="admin-collection-page__page-size"
+      />
+    </div>
 
     <!-- Диалог создания/редактирования -->
     <AdminFormDialog
@@ -466,65 +568,47 @@ function showImageDialog(imageUrl: string) {
     />
 
     <!-- Диалог подтверждения удаления -->
-    <q-dialog v-model="showDeleteDialog">
-      <q-card>
-        <q-card-section class="row items-center">
-          <q-avatar
-            color="negative"
-            icon="warning"
-            text-color="white"
-          />
-          <span class="q-ml-sm">
-            {{ deleteDialogText }}
-          </span>
-        </q-card-section>
+    <GDialog
+      v-model="showDeleteDialog"
+      size="sm"
+      title="Удаление"
+    >
+      <div class="admin-collection-page__confirm">
+        <GAvatar
+          class="admin-collection-page__confirm-avatar"
+          fallback-icon="warning"
+        />
+        <span>{{ deleteDialogText }}</span>
+      </div>
 
-        <q-card-actions align="right">
-          <q-btn
-            label="Отмена"
-            flat
-            @click="showDeleteDialog = false"
-          />
-          <q-btn
-            color="negative"
-            label="Удалить"
-            flat
-            @click="handleDelete"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+      <template #actions>
+        <GButton
+          label="Отмена"
+          variant="soft"
+          @click="showDeleteDialog = false"
+        />
+        <GButton
+          label="Удалить"
+          tone="danger"
+          @click="handleDelete"
+        />
+      </template>
+    </GDialog>
 
     <!-- Диалог просмотра изображения -->
-    <q-dialog
+    <GDialog
       v-model="showImageDialogState"
-      maximized
+      presentation="fullscreen"
+      title="Просмотр изображения"
+      show-close
     >
-      <q-card class="bg-dark text-white">
-        <q-card-section class="row items-center q-pb-none">
-          <div class="text-h6">Просмотр изображения</div>
-          <q-space />
-          <q-btn
-            v-close-popup
-            icon="close"
-            dense
-            flat
-            round
-          />
-        </q-card-section>
+      <img
+        :src="selectedImageUrl"
+        alt="Просмотр изображения"
+        class="admin-collection-page__preview"
+      />
+    </GDialog>
 
-        <q-card-section class="q-pt-none flex flex-center">
-          <img
-            :src="selectedImageUrl"
-            alt="Просмотр изображения"
-            style="max-width: 100%; max-height: 90vh; object-fit: contain"
-          />
-        </q-card-section>
-      </q-card>
-    </q-dialog>
-  </q-page>
+    <GSeparator class="admin-collection-page__end" />
+  </GPage>
 </template>
-
-<style lang="scss">
-// Styles moved to ./scss/admin-collection-page.scss
-</style>

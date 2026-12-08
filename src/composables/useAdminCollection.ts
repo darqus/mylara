@@ -1,7 +1,7 @@
 import type { TableState } from '@/types/admin'
 import type { MaybeRefOrGetter } from 'vue'
 
-import { useQuasar } from 'quasar'
+import { notify } from '@grid-ui/vue'
 import { ref, toValue } from 'vue'
 
 import { firestoreService } from '@/services/firestore.service'
@@ -17,8 +17,6 @@ import { firestoreService } from '@/services/firestore.service'
  * @param collectionName - Реактивное имя коллекции (в админке берётся из маршрута)
  */
 export function useAdminCollection(collectionName: MaybeRefOrGetter<string>) {
-  const $q = useQuasar()
-
   const tableState = ref<TableState>({
     items: [],
     loading: false,
@@ -44,10 +42,9 @@ export function useAdminCollection(collectionName: MaybeRefOrGetter<string>) {
     const name = currentCollectionName()
 
     if (!name) {
-      $q.notify({
-        type: 'negative',
+      notify({
+        tone: 'error',
         message: 'Конфигурация коллекции не найдена',
-        position: 'top',
       })
 
       return
@@ -60,10 +57,9 @@ export function useAdminCollection(collectionName: MaybeRefOrGetter<string>) {
         await firestoreService.getCollection<Record<string, unknown>>(name)
 
       if (response.error) {
-        $q.notify({
-          type: 'negative',
+        notify({
+          tone: 'error',
           message: response.error,
-          position: 'top',
         })
       } else {
         tableState.value.items = response.items
@@ -88,19 +84,17 @@ export function useAdminCollection(collectionName: MaybeRefOrGetter<string>) {
       )
 
       if (response.error) {
-        $q.notify({
-          type: 'negative',
+        notify({
+          tone: 'error',
           message: response.error,
-          position: 'top',
         })
 
         return false
       }
 
-      $q.notify({
-        type: 'positive',
+      notify({
+        tone: 'success',
         message: 'Запись успешно создана',
-        position: 'top',
       })
       await loadData()
 
@@ -126,19 +120,17 @@ export function useAdminCollection(collectionName: MaybeRefOrGetter<string>) {
       )
 
       if (response.error) {
-        $q.notify({
-          type: 'negative',
+        notify({
+          tone: 'error',
           message: response.error,
-          position: 'top',
         })
 
         return false
       }
 
-      $q.notify({
-        type: 'positive',
+      notify({
+        tone: 'success',
         message: 'Запись успешно обновлена',
-        position: 'top',
       })
       await loadData()
 
@@ -166,16 +158,14 @@ export function useAdminCollection(collectionName: MaybeRefOrGetter<string>) {
       const hasErrors = results.some((result) => result.error)
 
       if (hasErrors) {
-        $q.notify({
-          type: 'negative',
+        notify({
+          tone: 'error',
           message: 'Произошла ошибка при удалении некоторых записей',
-          position: 'top',
         })
       } else {
-        $q.notify({
-          type: 'positive',
+        notify({
+          tone: 'success',
           message: `Успешно удалено ${items.length} записей`,
-          position: 'top',
         })
       }
 
@@ -184,10 +174,9 @@ export function useAdminCollection(collectionName: MaybeRefOrGetter<string>) {
 
       return !hasErrors
     } catch {
-      $q.notify({
-        type: 'negative',
+      notify({
+        tone: 'error',
         message: 'Произошла ошибка при удалении',
-        position: 'top',
       })
 
       return false

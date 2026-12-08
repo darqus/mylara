@@ -121,7 +121,7 @@ jobs:
         with:
           # 404.html, .nojekyll, robots.txt and sitemap.xml are copied from
           # `public/` by the build itself
-          path: './dist/spa'
+          path: './dist'
 
       - name: Deploy to GitHub Pages
         id: deployment
@@ -130,7 +130,7 @@ jobs:
       - name: Verify the published site
         # Guards against the failure mode we already hit: Pages publishing the
         # raw repository tree instead of this artifact, which leaves the site
-        # pointing at a Quasar template with no scripts at all.
+        # pointing at a template with no scripts at all.
         run: |
           set -uo pipefail
           page_url='${{ steps.deployment.outputs.page_url }}'

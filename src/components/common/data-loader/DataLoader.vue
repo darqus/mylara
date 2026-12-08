@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GBanner, GButton, GCard, GIcon, GInnerLoading, GSpinner } from '@grid-ui/vue'
 import { onMounted, ref } from 'vue'
 
 type DataResponse = Record<string, unknown>
@@ -62,50 +63,44 @@ onMounted(() => {
 
 <template>
   <!-- Отображение загрузки -->
-  <q-inner-loading :showing="loading || internalLoading">
-    <div>
+  <GInnerLoading :loading="loading || internalLoading">
+    <template #loading>
       <slot name="loading">
-        <q-spinner-dots
-          color="primary"
-          size="40px"
-        />
+        <GSpinner />
         <div v-if="loadingText">
-          {{ $props['loadingText'] }}
+          {{ loadingText }}
         </div>
       </slot>
-    </div>
-  </q-inner-loading>
+    </template>
+  </GInnerLoading>
 
   <!-- Отображение ошибки -->
   <div
     v-if="!(loading || internalLoading) && (error || internalError)"
-    class="q-my-md"
+    class="data-loader__error"
   >
     <slot name="error">
-      <q-banner
-        class="bg-negative text-white"
-        rounded
+      <GBanner
+        icon="error"
+        tone="danger"
       >
-        <template #avatar>
-          <q-icon name="error" />
-        </template>
-        {{ internalError || $props['errorText'] }}
-        <template #action>
-          <q-btn
-            color="white"
+        {{ internalError || errorText }}
+        <template #actions>
+          <GButton
             label="Попробовать снова"
-            flat
+            tone="neutral"
+            variant="soft"
             @click="refresh"
           />
         </template>
-      </q-banner>
+      </GBanner>
     </slot>
   </div>
 
   <!-- Отображение контента или пустого состояния -->
   <template v-if="!(loading || internalLoading) && !(error || internalError)">
     <!-- Отображение данных -->
-    <template v-if="!$props['isEmpty'] && (internalData || $slots.content)">
+    <template v-if="!isEmpty && (internalData || $slots.content)">
       <slot
         :data="internalData"
         name="content"
@@ -120,23 +115,23 @@ onMounted(() => {
     <!-- Отображение пустого состояния -->
     <template v-else>
       <slot name="empty">
-        <q-card class="q-pa-md">
-          <q-icon
-            color="grey-6"
-            name="o_info"
+        <GCard
+          class="data-loader__empty"
+          padding="md"
+        >
+          <GIcon
+            name="info"
             size="4em"
           />
-          <div class="text-h6 q-mt-md text-secondary">
-            {{ $props['emptyText'] }}
+          <div class="data-loader__empty-text">
+            {{ emptyText }}
           </div>
-          <q-btn
-            class="q-mt-md"
-            color="primary"
+          <GButton
             label="Обновить"
-            outline
+            variant="soft"
             @click="refresh"
           />
-        </q-card>
+        </GCard>
       </slot>
     </template>
   </template>

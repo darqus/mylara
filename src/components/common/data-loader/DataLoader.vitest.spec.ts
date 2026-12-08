@@ -7,20 +7,20 @@ import DataLoader from './DataLoader.vue'
 // loading/error/data logic is asserted through stubs and emitted events.
 const global = {
   stubs: {
-    QInnerLoading: {
-      props: ['showing'],
-      template: '<div v-if="showing" data-test="loading" />',
+    GInnerLoading: {
+      props: ['loading'],
+      template: '<div v-if="loading" data-test="loading" />',
     },
-    QBanner: {
-      template: '<div data-test="error"><slot /><slot name="action" /></div>',
+    GBanner: {
+      template: '<div data-test="error"><slot /><slot name="actions" /></div>',
     },
-    QCard: { template: '<div data-test="empty"><slot /></div>' },
-    QBtn: {
+    GCard: { template: '<div data-test="empty"><slot /></div>' },
+    GButton: {
       emits: ['click'],
       template: '<button data-test="action" @click="$emit(\'click\')" />',
     },
-    QIcon: true,
-    QSpinnerDots: true,
+    GIcon: true,
+    GSpinner: true,
   },
 }
 

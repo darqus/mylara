@@ -1,17 +1,36 @@
 <script setup lang="ts">
-import './scss/landing-slider.scss'
+import type { SlidesResponse } from '@/types/api'
 
-import { useQuasar } from 'quasar'
-import { ref } from 'vue'
+import { G_BREAKPOINTS, GCarousel, GCarouselSlide, useViewport } from '@grid-ui/vue'
+import { computed, ref } from 'vue'
 
 import DataLoader from '@/components/common/data-loader/DataLoader.vue'
 import { useImageErrorHandling } from '@/composables/useImageErrorHandling'
 import { getSlides } from '@/services/slides.service'
 
-const $q = useQuasar()
-const slide = ref(1)
+const { width } = useViewport()
+const slide = ref(0)
 
-const { getSafeImageSrc } = useImageErrorHandling()
+const height = computed(() => {
+  if (width.value < G_BREAKPOINTS.sm) {
+    return 300
+  }
+
+  if (width.value < G_BREAKPOINTS.md) {
+    return 400
+  }
+
+  if (width.value < G_BREAKPOINTS.lg) {
+    return 500
+  }
+
+  return 600
+})
+
+const asSlides = (data: unknown): SlidesResponse['slides'] =>
+  Array.isArray(data) ? (data as SlidesResponse['slides']) : []
+
+const { getSafeImageSrc, handleImageError, handleImageLoad } = useImageErrorHandling()
 </script>
 
 <template>
@@ -20,39 +39,43 @@ const { getSafeImageSrc } = useImageErrorHandling()
     data-key="slides"
   >
     <template #content="{ data: slides }">
-      <q-carousel
+      <GCarousel
+        v-if="asSlides(slides).length"
         v-model="slide"
-        :class="{
-          'height-xs': $q.screen.xs,
-          'height-sm': $q.screen.sm,
-          'height-md': $q.screen.md,
-          'height-lg': $q.screen.lg || $q.screen.xl,
-        }"
-        class="landing-slider bg-white text-white"
-        transition-next="slide-left"
-        transition-prev="slide-right"
-        animated
+        :height="height"
+        aria-label="Промо-слайды"
+        class="landing-slider"
+        navigation="none"
+        transition="slide"
         arrows
         autoplay
-        infinite
-        swipeable
+        loop
+        swipe
       >
-        <q-carousel-slide
-          v-for="{ id, img, title, subtitle } in slides || []"
+        <GCarouselSlide
+          v-for="({ id, img, title, subtitle }, index) in asSlides(slides)"
           :key="id"
-          :img-src="getSafeImageSrc(img)"
-          :name="id"
+          :label="title || `Слайд ${index + 1}`"
         >
-          <div class="absolute-bottom custom-caption">
-            <div class="text-h2">
-              {{ title }}
-            </div>
-            <div class="text-subtitle1">
-              {{ subtitle }}
+          <div class="landing-slider__slide">
+            <img
+              :alt="title || ''"
+              :src="getSafeImageSrc(img)"
+              class="landing-slider__image"
+              @error="handleImageError"
+              @load="handleImageLoad"
+            />
+            <div class="landing-slider__caption">
+              <h2 class="landing-slider__title">
+                {{ title }}
+              </h2>
+              <p class="landing-slider__subtitle">
+                {{ subtitle }}
+              </p>
             </div>
           </div>
-        </q-carousel-slide>
-      </q-carousel>
+        </GCarouselSlide>
+      </GCarousel>
     </template>
   </DataLoader>
 </template>

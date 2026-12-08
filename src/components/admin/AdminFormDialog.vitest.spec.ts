@@ -24,24 +24,24 @@ const config: CollectionConfig = {
   columns: [],
 }
 
-const QInputStub = {
+const GInputStub = {
   props: ['modelValue', 'label', 'type'],
   emits: ['update:modelValue'],
   template: '<input :value="modelValue" />',
 }
 
-const QSelectStub = {
+const GSelectStub = {
   props: ['modelValue', 'label'],
   template: '<select />',
 }
 
-const QCheckboxStub = {
+const GCheckboxStub = {
   props: ['modelValue', 'label'],
   template: '<input type="checkbox" :checked="modelValue" />',
 }
 
 /**
- * Builds a fresh QForm stub whose `validate()` resolves to the given value.
+ * Builds a fresh GForm stub whose `validate()` resolves to the given value.
  * The dialog switches on that result, so each submit test controls it.
  */
 function createGlobal(valid: boolean) {
@@ -51,21 +51,25 @@ function createGlobal(valid: boolean) {
     validate,
     global: {
       stubs: {
-        QDialog: { template: '<div data-test="dialog"><slot /></div>' },
-        QCard: { template: '<div><slot /></div>' },
-        QCardSection: { template: '<div><slot /></div>' },
-        QCardActions: { template: '<div><slot /></div>' },
-        QForm: {
+        GDialog: {
+          props: ['title'],
+          template:
+            '<div data-test="dialog">{{ title }}<slot /><slot name="actions" /></div>',
+        },
+        GCard: { template: '<div><slot /></div>' },
+        GCardSection: { template: '<div><slot /></div>' },
+        GCardActions: { template: '<div><slot /></div>' },
+        GForm: {
           methods: { validate },
           template:
             '<form data-test="form" @submit.prevent="$emit(\'submit\')"><slot /></form>',
         },
-        QInput: QInputStub,
-        QSelect: QSelectStub,
-        QCheckbox: QCheckboxStub,
-        QBtn: true,
-        QIcon: true,
-        QSeparator: true,
+        GInput: GInputStub,
+        GSelect: GSelectStub,
+        GCheckbox: GCheckboxStub,
+        GButton: true,
+        GIcon: true,
+        GSeparator: true,
       },
     },
   }
@@ -80,7 +84,7 @@ function formDataOf(
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {}
 
-  wrapper.findAllComponents(QInputStub).forEach((input) => {
+  wrapper.findAllComponents(GInputStub).forEach((input) => {
     const { modelValue } = input.props() as { modelValue: unknown }
     const field = config.fields.find(
       (candidate) => candidate.label === input.props('label')
@@ -136,9 +140,9 @@ describe('AdminFormDialog', () => {
 
     expect(wrapper.text()).toContain('Создать запись')
     expect(form.title).toBe('')
-    expect(form.order).toBe(0)
-    expect(wrapper.findComponent(QCheckboxStub).props('modelValue')).toBe(false)
-    expect(wrapper.findComponent(QSelectStub).props('modelValue')).toBe(
+    expect(form.order).toBe('0')
+    expect(wrapper.findComponent(GCheckboxStub).props('modelValue')).toBe(false)
+    expect(wrapper.findComponent(GSelectStub).props('modelValue')).toBe(
       'primary'
     )
   })
@@ -152,7 +156,7 @@ describe('AdminFormDialog', () => {
 
     expect(wrapper.text()).toContain('Редактировать запись')
     expect(form.title).toBe('Hello')
-    expect(form.order).toBe(3)
+    expect(form.order).toBe('3')
   })
 
   it('emits save with the form data after a successful validation', async () => {

@@ -1,16 +1,20 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { GHeader, GToolbar } from '@grid-ui/vue'
+
+const logoSrc = `${import.meta.env.BASE_URL}logo.svg`
+</script>
 
 <template>
-  <q-header
-    class="bg-white text-primary"
+  <GHeader
+    position="fixed"
     elevated
   >
-    <q-toolbar>
-      <q-img
-        height="auto"
-        src="logo.svg"
-        width="150px"
+    <GToolbar>
+      <img
+        :src="logoSrc"
+        alt="MyLara"
+        class="landing-header__logo"
       />
-    </q-toolbar>
-  </q-header>
+    </GToolbar>
+  </GHeader>
 </template>

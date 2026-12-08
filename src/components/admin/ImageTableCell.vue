@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GButton, GDialog, GIcon, GImg } from '@grid-ui/vue'
 import { ref } from 'vue'
 
 defineOptions({ name: 'ImageTableCell' })
@@ -41,7 +42,7 @@ function downloadImage() {
 
 <template>
   <div class="image-table-cell">
-    <q-img
+    <GImg
       v-if="imageUrl"
       :alt="alt"
       :src="imageUrl"
@@ -50,79 +51,74 @@ function downloadImage() {
       loading="lazy"
       @click="showFullImage"
     >
-      <div class="image-table-cell__overlay">
-        <q-icon
-          color="white"
-          name="zoom_in"
-          size="20px"
-        />
-      </div>
+      <template #overlay>
+        <div class="image-table-cell__overlay">
+          <GIcon
+            name="zoom-in"
+            size="20px"
+          />
+        </div>
+      </template>
 
       <template #error>
         <div class="image-table-cell__error">
-          <q-icon
-            color="grey-5"
-            name="broken_image"
+          <GIcon
+            name="broken-image"
             size="24px"
           />
         </div>
       </template>
-    </q-img>
+    </GImg>
 
     <div
       v-else
       class="image-table-cell__placeholder"
     >
-      <q-icon
-        color="grey-5"
+      <GIcon
         name="image"
         size="24px"
       />
     </div>
 
     <!-- Диалог для полноразмерного просмотра -->
-    <q-dialog v-model="showDialog">
-      <q-card class="image-table-cell__dialog">
-        <q-card-section class="q-pa-none">
-          <q-img
-            :alt="alt"
-            :src="imageUrl || undefined"
-            fit="contain"
-            style="max-width: 80vw; max-height: 80vh"
-          >
-            <template #error>
-              <div class="image-table-cell__error-full">
-                <q-icon
-                  color="grey-5"
-                  name="broken_image"
-                  size="48px"
-                />
-                <div class="text-grey-7 q-mt-sm">Ошибка загрузки изображения</div>
-              </div>
-            </template>
-          </q-img>
-        </q-card-section>
+    <GDialog
+      v-model="showDialog"
+      size="lg"
+      title="Просмотр изображения"
+    >
+      <GImg
+        :alt="alt"
+        :src="imageUrl || undefined"
+        class="image-table-cell__dialog-image"
+        fit="contain"
+      >
+        <template #error>
+          <div class="image-table-cell__error-full">
+            <GIcon
+              name="broken-image"
+              size="48px"
+            />
+            <div>Ошибка загрузки изображения</div>
+          </div>
+        </template>
+      </GImg>
 
-        <q-card-actions align="right">
-          <q-btn
-            label="Закрыть"
-            flat
-            @click="showDialog = false"
-          />
-          <q-btn
-            v-if="imageUrl"
-            color="primary"
-            icon="download"
-            label="Скачать"
-            flat
-            @click="downloadImage"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+      <template #actions>
+        <GButton
+          label="Закрыть"
+          variant="soft"
+          @click="showDialog = false"
+        />
+        <GButton
+          v-if="imageUrl"
+          label="Скачать"
+          @click="downloadImage"
+        >
+          <template #prepend>
+            <GIcon name="download" />
+          </template>
+        </GButton>
+      </template>
+    </GDialog>
   </div>
 </template>
-
-<style lang="scss">
-// Styles moved to /src/css/components/_image-table-cell.scss
-</style>

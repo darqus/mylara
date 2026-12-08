@@ -1,5 +1,16 @@
 <script setup lang="ts">
-import { useQuasar } from 'quasar'
+import {
+  GDrawer,
+  GHeader,
+  GIconButton,
+  GLayout,
+  GList,
+  GPageContainer,
+  GSeparator,
+  GToolbar,
+  GToolbarTitle,
+  notify,
+} from '@grid-ui/vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -12,7 +23,6 @@ import { APP_VERSION } from '@/utils/constants'
 defineOptions({ name: 'AdminLayout' })
 
 const router = useRouter()
-const $q = useQuasar()
 const { currentUser, logout } = useAdminAuth()
 
 const leftDrawerOpen = ref(false)
@@ -27,75 +37,66 @@ async function handleLogout() {
   const result = await logout()
 
   if (result.success) {
-    $q.notify({
-      type: 'positive',
+    notify({
+      tone: 'success',
       message: 'Выход выполнен успешно',
-      position: 'top',
     })
 
     void router.push(ROUTE_PATH.ADMIN_LOGIN)
   } else {
-    $q.notify({
-      type: 'negative',
+    notify({
+      tone: 'error',
       message: result.error ?? 'Произошла ошибка при выходе',
-      position: 'top',
     })
   }
 }
 </script>
 
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
-      <q-toolbar>
-        <q-btn
-          aria-label="Menu"
+  <GLayout view="hhh lpr fff">
+    <GHeader elevated>
+      <GToolbar>
+        <GIconButton
           icon="menu"
-          dense
-          flat
-          round
+          label="Меню"
+          variant="soft"
           @click="toggleLeftDrawer"
         />
 
-        <q-toolbar-title>Админка</q-toolbar-title>
+        <GToolbarTitle>Админка</GToolbarTitle>
 
-        <div
+        <span
           v-if="currentUser"
-          class="q-mr-md text-caption"
+          class="admin-layout__user"
         >
           {{ currentUser.email }}
-        </div>
+        </span>
 
-        <q-btn
+        <GIconButton
           icon="logout"
-          dense
-          flat
-          round
+          label="Выйти"
+          variant="soft"
           @click="handleLogout"
-        >
-          <q-tooltip>Выйти</q-tooltip>
-        </q-btn>
+        />
 
-        <div class="q-ml-md">Версия {{ version }}</div>
-      </q-toolbar>
-    </q-header>
+        <span class="admin-layout__version">Версия {{ version }}</span>
+      </GToolbar>
+    </GHeader>
 
-    <q-drawer
+    <GDrawer
       v-model="leftDrawerOpen"
-      color="primary"
-      style="border-right: 1px solid var(--q-primary)"
       show-if-above
     >
-      <q-list>
-        <q-item-label header>Управление данными</q-item-label>
+      <h2 class="admin-layout__menu-title">Управление данными</h2>
 
+      <GList>
         <AdminMenuItem
           :link="ROUTE_PATH.ADMIN"
-          icon="o_settings"
+          icon="settings"
           title="На главную Админки"
         />
 
-        <q-separator />
+        <GSeparator />
 
         <AdminMenuItem
           v-for="collection in collections"
@@ -105,18 +106,18 @@ async function handleLogout() {
           :title="collection.label"
         />
 
-        <q-separator />
+        <GSeparator />
 
         <AdminMenuItem
           :link="ROUTE_PATH.ROOT"
-          icon="o_home"
+          icon="home"
           title="На главную Лендинга"
         />
-      </q-list>
-    </q-drawer>
+      </GList>
+    </GDrawer>
 
-    <q-page-container>
+    <GPageContainer>
       <router-view />
-    </q-page-container>
-  </q-layout>
+    </GPageContainer>
+  </GLayout>
 </template>

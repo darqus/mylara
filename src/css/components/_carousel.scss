@@ -1,0 +1,48 @@
+.landing-carousel {
+  display: grid;
+  padding-block: var(--g-gap-16);
+
+  &__card {
+    block-size: 100%;
+  }
+
+  &__trigger {
+    display: grid;
+    block-size: 100%;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--g-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__body {
+    display: grid;
+    gap: var(--g-gap-8);
+    justify-items: center;
+    text-align: center;
+  }
+
+  &__label {
+    font-weight: 600;
+  }
+
+  &__dialog {
+    display: grid;
+    gap: var(--g-gap-12);
+  }
+
+  &__dialog-title {
+    font-size: var(--g-font-size-lg);
+  }
+
+  &__info {
+    color: var(--g-text-secondary);
+  }
+
+  &__id {
+    font-size: var(--g-font-size-sm);
+    color: var(--g-text-secondary);
+  }
+}

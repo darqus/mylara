@@ -1,8 +1,5 @@
-import type { PluginOption } from 'vite'
-
 import { fileURLToPath } from 'node:url'
 
-import { quasar, transformAssetUrls } from '@quasar/vite-plugin'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 
@@ -19,22 +16,12 @@ export default defineConfig({
       'test/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
       'scripts/**/*.test.mjs',
     ],
-
-    // Add alias configuration for resolving paths
     alias: { src: srcPath, '@': srcPath },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      exclude: ['**/*.d.ts', '**/test/**', '**/*.config.*', '**/.quasar/**'],
+      exclude: ['**/*.d.ts', '**/test/**', '**/*.config.*'],
     },
   },
-  resolve: {
-    // tsconfig paths handled via alias
-  },
-  plugins: [
-    vue({ template: { transformAssetUrls } }) as unknown as PluginOption,
-    quasar({
-      sassVariables: 'src/css/quasar.variables.scss',
-    }) as unknown as PluginOption,
-  ],
+  plugins: [vue()],
 })

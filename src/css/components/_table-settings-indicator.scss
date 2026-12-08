@@ -1,0 +1,18 @@
+.table-settings-indicator {
+  display: inline-flex;
+  gap: var(--g-gap-4);
+  align-items: center;
+  font-size: var(--g-font-size-sm);
+  color: var(--g-text-secondary);
+
+  &__tooltip {
+    display: grid;
+    gap: var(--g-gap-4);
+    font-size: var(--g-font-size-sm);
+
+    ul {
+      margin: 0 0 0 var(--g-gap-16);
+      list-style: disc;
+    }
+  }
+}

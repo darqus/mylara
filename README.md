@@ -1,6 +1,6 @@
 # Mylara Landing Page
 
-A Quasar Framework app for Mylara landing page with comprehensive code formatting system.
+A Vue 3 + [Grid UI](https://grid-ui-kit-docs.web.app/) app for the Mylara landing page with a comprehensive code formatting system.
 
 ## 🎨 Code Formatting
 
@@ -28,8 +28,7 @@ npm run typecheck     # vue-tsc --noEmit - full type check
 📚 **Documentation:**
 
 - [Formatting](docs/formatting.md) - OXC usage and conventions
-- [Breakpoints System](docs/quasar-breakpoints-system.md) - Responsive design with Quasar
-- [Breakpoints Examples](docs/breakpoints-examples.md) - Practical usage examples
+- [Responsive](https://grid-ui-kit-docs.web.app/guide/responsive) - Grid UI breakpoint system
 
 ## Deploy to GitHub Pages
 

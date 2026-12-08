@@ -3,3 +3,25 @@
 .dialog-standard {
   width: clamp(300px, 50vw, 600px);
 }
+
+.privacy-policy-dialog,
+.terms-of-use-dialog {
+  h6 {
+    margin-block: 16px 8px;
+  }
+
+  p {
+    margin-block-end: 12px;
+    line-height: 1.6;
+  }
+
+  ol,
+  ul {
+    margin: 8px 0 12px 20px;
+
+    li {
+      margin-block-end: 8px;
+      line-height: 1.5;
+    }
+  }
+}

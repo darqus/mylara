@@ -1,0 +1,20 @@
+.home-slogan {
+  display: grid;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  padding-block: var(--g-gap-32);
+  padding-inline: var(--g-gap-16);
+  margin-inline: auto;
+}
+
+// The landing page scrolls as one document: content first, footer after it.
+// `1fr auto` keeps the footer at the bottom while the content is short (the
+// loading state) and lets it follow the content once it grows past the page.
+.landing-page {
+  grid-template-rows: minmax(min-content, 1fr) auto;
+
+  &__content {
+    display: grid;
+    align-content: safe center;
+  }
+}

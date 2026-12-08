@@ -13,7 +13,7 @@ export const collectionsConfig: Record<string, CollectionConfig> = {
   carousel: {
     name: 'carousel',
     label: 'Продукты',
-    icon: 'o_inventory_2',
+    icon: 'folder',
     searchable: true,
     sortable: true,
     fields: [
@@ -100,7 +100,7 @@ export const collectionsConfig: Record<string, CollectionConfig> = {
   slides: {
     name: 'slides',
     label: 'Слайды',
-    icon: 'slideshow',
+    icon: 'image',
     searchable: true,
     sortable: true,
     fields: [
@@ -172,7 +172,7 @@ export const collectionsConfig: Record<string, CollectionConfig> = {
   slogan: {
     name: 'slogan',
     label: 'Слоган',
-    icon: 'o_campaign',
+    icon: 'notifications',
     searchable: true,
     sortable: false,
     fields: [

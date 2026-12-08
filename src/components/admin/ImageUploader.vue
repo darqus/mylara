@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ImageUploadOptions } from '@/services/firebase-storage.service'
 
+import { GCircularProgress, GIcon, GIconButton, GImg } from '@grid-ui/vue'
 import { computed, ref, watch } from 'vue'
 
 import { firebaseStorageService } from '@/services/firebase-storage.service'
@@ -227,7 +228,7 @@ function extractFileNameFromUrl(url: string): string {
         ref="fileInput"
         :disabled="disabled"
         accept="image/*"
-        style="display: none"
+        class="image-uploader__input"
         type="file"
         @change="handleFileSelect"
       />
@@ -237,32 +238,25 @@ function extractFileNameFromUrl(url: string): string {
         v-if="previewUrl"
         class="image-uploader__preview"
       >
-        <q-img
+        <GImg
           :alt="fileName"
           :src="previewUrl"
-          class="rounded-borders"
-          style="max-width: 100%; max-height: 200px"
+          class="image-uploader__preview-image"
+          fit="contain"
         />
         <div class="image-uploader__info">
-          <div class="text-caption text-grey-7">
-            {{ fileName }}
-          </div>
-          <div class="text-caption text-grey-6">
-            {{ formatFileSize(fileSize) }}
-          </div>
+          <span>{{ fileName }}</span>
+          <span class="image-uploader__muted">{{ formatFileSize(fileSize) }}</span>
         </div>
-        <q-btn
+        <GIconButton
           v-if="!disabled"
           class="image-uploader__remove-btn"
-          color="negative"
           icon="close"
-          size="sm"
-          dense
-          round
+          label="Удалить изображение"
+          tone="danger"
+          variant="soft"
           @click.stop="removeImage"
-        >
-          <q-tooltip>Удалить изображение</q-tooltip>
-        </q-btn>
+        />
       </div>
 
       <!-- Placeholder для загрузки -->
@@ -270,17 +264,14 @@ function extractFileNameFromUrl(url: string): string {
         v-else
         class="image-uploader__placeholder"
       >
-        <q-icon
-          color="grey-5"
-          name="cloud_upload"
+        <GIcon
+          name="attach-file"
           size="48px"
         />
-        <div class="text-h6 text-grey-7 q-mt-sm">Загрузить изображение</div>
-        <div class="text-caption text-grey-6">Перетащите файл сюда или нажмите для выбора</div>
-        <div class="text-caption text-grey-5 q-mt-sm">Поддерживаемые форматы: JPG, PNG, GIF, WebP</div>
-        <div class="text-caption text-grey-5">
-          Максимальный размер: {{ formatFileSize((maxSizeKB ?? 5000) * 1024) }}
-        </div>
+        <span class="image-uploader__title">Загрузить изображение</span>
+        <span class="image-uploader__muted">Перетащите файл сюда или нажмите для выбора</span>
+        <span class="image-uploader__muted">Поддерживаемые форматы: JPG, PNG, GIF, WebP</span>
+        <span class="image-uploader__muted">Максимальный размер: {{ formatFileSize((maxSizeKB ?? 5000) * 1024) }}</span>
       </div>
 
       <!-- Индикатор загрузки -->
@@ -288,32 +279,21 @@ function extractFileNameFromUrl(url: string): string {
         v-if="uploading"
         class="image-uploader__overlay"
       >
-        <q-circular-progress
-          :thickness="0.2"
+        <GCircularProgress
+          :size="50"
           :value="uploadProgress"
-          class="q-ma-md"
-          color="primary"
-          size="50px"
-          track-color="grey-3"
         />
-        <div class="text-body2 text-grey-8">Загрузка... {{ uploadProgress }}%</div>
+        <span>Загрузка... {{ uploadProgress }}%</span>
       </div>
     </div>
 
     <!-- Сообщения об ошибках -->
     <div
       v-if="errorMessage"
-      class="text-negative q-mt-sm"
+      class="image-uploader__error"
     >
-      <q-icon
-        class="q-mr-xs"
-        name="error"
-      />
+      <GIcon name="error" />
       {{ errorMessage }}
     </div>
   </div>
 </template>
-
-<style lang="scss">
-// Styles moved to /src/css/components/_image-uploader.scss
-</style>

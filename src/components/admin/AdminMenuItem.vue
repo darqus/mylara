@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { GButton, GIcon, GItem } from '@grid-ui/vue'
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ROUTE_PATH } from '@/types/route-paths'
 
@@ -14,6 +15,7 @@ type Props = {
 
 const props = defineProps<Props>()
 const route = useRoute()
+const router = useRouter()
 
 // Проверяем, является ли текущий пункт меню активным
 const isActive = computed(() => {
@@ -39,28 +41,25 @@ const isActive = computed(() => {
 
   return false
 })
+
+function go() {
+  void router.push(props.link)
+}
 </script>
 
 <template>
-  <q-item
-    v-ripple
-    :active="isActive"
-    :class="{ 'admin-menu-item--active': isActive }"
-    :to="link"
-    active-class="text-primary bg-primary-1"
-    class="admin-menu-item"
-    clickable
-  >
-    <q-item-section avatar>
-      <q-icon :name="icon" />
-    </q-item-section>
-
-    <q-item-section>
-      <q-item-label>{{ title }}</q-item-label>
-    </q-item-section>
-  </q-item>
+  <GItem class="admin-menu-item">
+    <GButton
+      :tone="isActive ? 'accent' : 'neutral'"
+      :variant="isActive ? 'solid' : 'soft'"
+      align="left"
+      block
+      @click="go"
+    >
+      <template #prepend>
+        <GIcon :name="icon" />
+      </template>
+      {{ title }}
+    </GButton>
+  </GItem>
 </template>
-
-<style lang="scss">
-// Styles moved to /src/css/components/_admin-menu-item.scss
-</style>

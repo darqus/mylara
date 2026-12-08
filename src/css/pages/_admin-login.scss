@@ -1,0 +1,39 @@
+.admin-login {
+  display: grid;
+  place-items: center;
+  min-block-size: 100%;
+  padding: var(--g-gap-16);
+
+  &__init {
+    display: grid;
+    gap: var(--g-gap-8);
+    justify-items: center;
+    color: var(--g-text-secondary);
+  }
+
+  &__card {
+    inline-size: min(100%, 420px);
+  }
+
+  &__intro {
+    display: grid;
+    gap: var(--g-gap-4);
+    text-align: center;
+  }
+
+  &__title {
+    font-size: var(--g-font-size-xl);
+  }
+
+  &__subtitle,
+  &__hint {
+    font-size: var(--g-font-size-sm);
+    color: var(--g-text-secondary);
+    text-align: center;
+  }
+
+  &__field,
+  &__submit {
+    margin-block-start: var(--g-gap-16);
+  }
+}

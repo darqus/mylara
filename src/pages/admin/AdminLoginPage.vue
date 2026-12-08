@@ -1,35 +1,31 @@
 <script setup lang="ts">
-import type { QForm } from 'quasar'
-
-import { useQuasar } from 'quasar'
+import {
+  GButton,
+  GCard,
+  GCardSection,
+  GCircularProgress,
+  GDialog,
+  GForm,
+  GIcon,
+  GInput,
+  GLayout,
+  GPage,
+  GPageContainer,
+  notify,
+} from '@grid-ui/vue'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAdminAuth, whenReady } from '@/composables/useAdminAuth'
-import { usePasswordVisibility } from '@/composables/usePasswordVisibility'
 import { ROUTE_PATH } from '@/types/route-paths'
 
 defineOptions({ name: 'AdminLoginPage' })
 
 const router = useRouter()
-const $q = useQuasar()
 const { login, register, loading, isAuthenticated, initializing } = useAdminAuth()
 
-// Управление видимостью паролей
-const {
-  togglePasswordVisibility: togglePassword,
-  getInputType: getPasswordInputType,
-  getToggleIcon: getPasswordToggleIcon,
-} = usePasswordVisibility()
-
-const {
-  togglePasswordVisibility: toggleRegisterPassword,
-  getInputType: getRegisterPasswordInputType,
-  getToggleIcon: getRegisterPasswordToggleIcon,
-} = usePasswordVisibility()
-
-const formRef = ref<QForm>()
-const registerFormRef = ref<QForm>()
+const formRef = ref<InstanceType<typeof GForm>>()
+const registerFormRef = ref<InstanceType<typeof GForm>>()
 
 const email = ref('')
 const password = ref('')
@@ -79,13 +75,12 @@ async function handleLogin() {
   const result = await login(email.value, password.value)
 
   if (result.success) {
-    $q.notify({
-      type: 'positive',
+    notify({
+      tone: 'success',
       // Dev fallback creates a mock user: reads work, Firestore writes do not
       message: result.devFallback
         ? 'Вход выполнен (dev-режим): запись в Firestore недоступна'
         : 'Вход выполнен успешно',
-      position: 'top',
     })
 
     // Перенаправляем на исходную страницу или на админ дашборд
@@ -97,10 +92,9 @@ async function handleLogin() {
     hasError.value = true
     errorMessage.value = result.error ?? 'Произошла ошибка при входе'
 
-    $q.notify({
-      type: 'negative',
+    notify({
+      tone: 'error',
       message: result.error ?? 'Произошла ошибка при входе',
-      position: 'top',
     })
   }
 }
@@ -121,10 +115,9 @@ async function handleRegister() {
   const result = await register(registerEmail.value, registerPassword.value)
 
   if (result.success) {
-    $q.notify({
-      type: 'positive',
+    notify({
+      tone: 'success',
       message: 'Администратор создан успешно',
-      position: 'top',
     })
 
     showRegistrationDialog.value = false
@@ -135,10 +128,9 @@ async function handleRegister() {
 
     void router.push(redirectTo)
   } else {
-    $q.notify({
-      type: 'negative',
+    notify({
+      tone: 'error',
       message: result.error ?? 'Произошла ошибка при создании администратора',
-      position: 'top',
     })
   }
 
@@ -147,177 +139,129 @@ async function handleRegister() {
 </script>
 
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-page-container>
-      <q-page class="flex flex-center bg-grey-1">
-        <!-- Показываем спиннер пока идет инициализация -->
-        <div
-          v-if="initializing"
-          class="text-center"
-        >
-          <q-circular-progress
-            :thickness="0.2"
-            class="q-ma-md"
-            color="primary"
-            size="50px"
-            indeterminate
-          />
-          <div class="text-body2 text-grey-8 q-mt-md">Инициализация...</div>
-        </div>
+  <GLayout view="hhh lpr fff">
+    <GPageContainer>
+      <GPage>
+        <div class="admin-login">
+          <!-- Показываем спиннер пока идет инициализация -->
+          <div
+            v-if="initializing"
+            class="admin-login__init"
+          >
+            <GCircularProgress
+              :size="50"
+              indeterminate
+            />
+            <p>Инициализация...</p>
+          </div>
 
-        <!-- Форма логина -->
-        <q-card
-          v-else
-          class="q-pa-lg"
-          style="min-width: 400px"
-        >
-          <q-card-section class="text-center">
-            <div class="text-h4 text-grey-8 q-mb-md">Админка</div>
-            <div class="text-subtitle1 text-grey-6">Вход в панель администратора</div>
-          </q-card-section>
+          <!-- Форма логина -->
+          <GCard
+            v-else
+            class="admin-login__card"
+            padding="lg"
+          >
+            <GCardSection class="admin-login__intro">
+              <h1 class="admin-login__title">Админка</h1>
+              <p class="admin-login__subtitle">Вход в панель администратора</p>
+            </GCardSection>
 
-          <q-card-section>
-            <q-form
-              ref="formRef"
-              @submit="handleLogin"
-            >
-              <q-input
-                v-model="email"
-                :error="hasError && !email"
-                autocomplete="username"
-                error-message="Введите email"
-                label="Email"
-                type="email"
-                clearable
-                filled
+            <GCardSection>
+              <GForm
+                ref="formRef"
+                @submit="handleLogin"
               >
-                <template #prepend>
-                  <q-icon name="o_email" />
-                </template>
-              </q-input>
-
-              <q-input
-                v-model="password"
-                :error="hasError && !password"
-                :error-message="errorMessage || 'Введите пароль'"
-                :type="getPasswordInputType()"
-                autocomplete="current-password"
-                class="q-mt-md"
-                label="Пароль"
-                clearable
-                filled
-                @keyup.enter="handleLogin"
-              >
-                <template #prepend>
-                  <q-icon name="o_lock" />
-                </template>
-                <template #append>
-                  <q-icon
-                    :name="getPasswordToggleIcon()"
-                    class="cursor-pointer"
-                    @click="togglePassword"
-                  />
-                </template>
-              </q-input>
-
-              <div class="q-mt-lg">
-                <q-btn
-                  :loading="loading"
-                  class="full-width"
-                  color="primary"
-                  label="Войти"
-                  size="lg"
-                  type="submit"
-                />
-              </div>
-            </q-form>
-          </q-card-section>
-
-          <q-card-section class="text-center">
-            <div class="text-caption text-grey-6">Используйте свои учетные данные Firebase Auth</div>
-
-            <!-- Показываем кнопку регистрации только если нет аутентифицированных пользователей -->
-            <!-- <div
-              v-if="showRegistrationOption"
-              class="q-mt-md"
-            >
-              <q-btn
-                :loading="registrationLoading"
-                color="secondary"
-                label="Создать администратора"
-                flat
-                @click="showRegistrationDialog = true"
-              />
-            </div> -->
-          </q-card-section>
-        </q-card>
-
-        <!-- Диалог регистрации администратора -->
-        <q-dialog
-          v-model="showRegistrationDialog"
-          persistent
-        >
-          <q-card style="min-width: 400px">
-            <q-card-section>
-              <div class="text-h6">Создание администратора</div>
-              <div class="text-caption text-grey-6 q-mt-sm">Эта опция доступна только для первоначальной настройки</div>
-            </q-card-section>
-
-            <q-card-section>
-              <q-form
-                ref="registerFormRef"
-                @submit="handleRegister"
-              >
-                <q-input
-                  v-model="registerEmail"
-                  :rules="[
-                    (val) => !!val || 'Введите email',
-                    (val) => /.+@.+\..+/.test(val) || 'Введите корректный email',
-                  ]"
-                  label="Email администратора"
+                <GInput
+                  v-model="email"
+                  :error="hasError && !email ? 'Введите email' : ''"
+                  autocomplete="username"
+                  label="Email"
                   type="email"
-                  filled
-                />
-
-                <q-input
-                  v-model="registerPassword"
-                  :rules="[
-                    (val) => !!val || 'Введите пароль',
-                    (val) => val.length >= 6 || 'Пароль должен содержать минимум 6 символов',
-                  ]"
-                  :type="getRegisterPasswordInputType()"
-                  class="q-mt-md"
-                  label="Пароль"
-                  filled
+                  clearable
                 >
-                  <template #append>
-                    <q-icon
-                      :name="getRegisterPasswordToggleIcon()"
-                      class="cursor-pointer"
-                      @click="toggleRegisterPassword"
-                    />
+                  <template #prepend>
+                    <GIcon name="email" />
                   </template>
-                </q-input>
-              </q-form>
-            </q-card-section>
+                </GInput>
 
-            <q-card-actions align="right">
-              <q-btn
-                label="Отмена"
-                flat
-                @click="showRegistrationDialog = false"
-              />
-              <q-btn
-                :loading="registrationLoading"
-                color="primary"
-                label="Создать"
-                flat
-                @click="handleRegister"
-              />
-            </q-card-actions>
-          </q-card>
-        </q-dialog>
-      </q-page>
-    </q-page-container>
-  </q-layout>
+                <GInput
+                  v-model="password"
+                  :error="hasError ? errorMessage || 'Введите пароль' : ''"
+                  autocomplete="current-password"
+                  class="admin-login__field"
+                  label="Пароль"
+                  type="password"
+                  password-toggle
+                  @keyup.enter="handleLogin"
+                >
+                  <template #prepend>
+                    <GIcon name="lock" />
+                  </template>
+                </GInput>
+
+                <GButton
+                  :loading="loading"
+                  class="admin-login__submit"
+                  label="Войти"
+                  type="submit"
+                  block
+                />
+              </GForm>
+            </GCardSection>
+
+            <GCardSection class="admin-login__hint"> Используйте свои учетные данные Firebase Auth </GCardSection>
+          </GCard>
+        </div>
+      </GPage>
+    </GPageContainer>
+
+    <!-- Диалог регистрации администратора -->
+    <GDialog
+      v-model="showRegistrationDialog"
+      size="md"
+      title="Создание администратора"
+      persistent
+      show-close
+    >
+      <GForm
+        ref="registerFormRef"
+        @submit="handleRegister"
+      >
+        <GInput
+          v-model="registerEmail"
+          :rules="[
+            (val) => !!val || 'Введите email',
+            (val) => /.+@.+\..+/.test(String(val)) || 'Введите корректный email',
+          ]"
+          label="Email администратора"
+          type="email"
+        />
+
+        <GInput
+          v-model="registerPassword"
+          :rules="[
+            (val) => !!val || 'Введите пароль',
+            (val) => String(val).length >= 6 || 'Пароль должен содержать минимум 6 символов',
+          ]"
+          class="admin-login__field"
+          label="Пароль"
+          type="password"
+          password-toggle
+        />
+      </GForm>
+
+      <template #actions>
+        <GButton
+          label="Отмена"
+          variant="soft"
+          @click="showRegistrationDialog = false"
+        />
+        <GButton
+          :loading="registrationLoading"
+          label="Создать"
+          @click="handleRegister"
+        />
+      </template>
+    </GDialog>
+  </GLayout>
 </template>

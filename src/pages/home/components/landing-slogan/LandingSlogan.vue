@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import type { SloganResponse } from '@/types/api'
 
-import './scss/landing-slogan.scss'
+import { GIcon, GImg } from '@grid-ui/vue'
 
 import DataLoader from '@/components/common/data-loader/DataLoader.vue'
 import { getSlogan } from '@/services/slogan.service'
+
+const asSlogan = (data: unknown): SloganResponse =>
+  data && typeof data === 'object' ? (data as SloganResponse) : { title: '', error: null }
 </script>
 
 <template>
@@ -14,49 +17,42 @@ import { getSlogan } from '@/services/slogan.service'
   >
     <template #content="{ data }">
       <div
-        v-if="(data as SloganResponse)?.image"
+        v-if="asSlogan(data).image"
         :class="{
-          'text-wrap-right': (data as SloganResponse)?.layout === 'text-right',
-          'text-wrap-left': (data as SloganResponse)?.layout === 'text-left',
+          'landing-slogan--right': asSlogan(data).layout === 'text-right',
+          'landing-slogan--left': asSlogan(data).layout === 'text-left',
         }"
         class="landing-slogan"
       >
         <!-- Изображение слогана -->
-        <q-img
-          :src="(data as SloganResponse).image!"
+        <GImg
+          :src="asSlogan(data).image"
           alt="Изображение слогана"
-          class="slogan-image"
+          class="landing-slogan__image"
         >
           <template #error>
-            <div class="absolute-full flex flex-center bg-grey-2">
-              <q-icon
-                color="grey-5"
+            <div class="landing-slogan__fallback">
+              <GIcon
                 name="image"
                 size="60px"
               />
             </div>
           </template>
-        </q-img>
+        </GImg>
 
         <!-- Текст слогана -->
-        <div class="text-h4 slogan-text">
-          {{ (data as SloganResponse)?.title || '' }}
+        <div class="landing-slogan__text">
+          {{ asSlogan(data).title || '' }}
         </div>
       </div>
 
       <!-- Если нет изображения, показываем только текст -->
       <div
         v-else
-        class="text-center"
+        class="landing-slogan__text landing-slogan__text--centered"
       >
-        <div class="text-h4 q-mb-md">
-          {{ (data as SloganResponse)?.title || '' }}
-        </div>
+        {{ asSlogan(data).title || '' }}
       </div>
     </template>
   </DataLoader>
 </template>
-
-<style lang="scss">
-// Styles moved to ./scss/landing-slogan.scss
-</style>

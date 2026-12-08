@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TableSettings } from '@/composables/useTableSettings'
 
+import { GIcon, GTooltip } from '@grid-ui/vue'
 import { computed } from 'vue'
 
 type Props = {
@@ -23,29 +24,34 @@ const hasCustomSettings = computed(() => {
 </script>
 
 <template>
-  <div
+  <GTooltip
     v-if="hasCustomSettings"
-    class="text-caption text-grey-6 q-ml-sm"
+    placement="top"
   >
-    <q-icon
-      class="q-mr-xs"
-      name="settings"
-      size="12px"
-    />
-    Настройки сохранены
-    <q-tooltip>
-      <div class="text-body2">
-        <div>Сохраненные настройки:</div>
-        <ul class="q-mt-xs q-mb-none">
-          <li v-if="settings.sortBy">
-            Сортировка: {{ settings.sortBy }}
-            {{ settings.descending ? '(убыв.)' : '(возр.)' }}
-          </li>
-          <li v-if="settings.filter">Фильтр: "{{ settings.filter }}"</li>
-          <li>Записей на странице: {{ settings.rowsPerPage }}</li>
-          <li v-if="settings.page > 1">Текущая страница: {{ settings.page }}</li>
-        </ul>
-      </div>
-    </q-tooltip>
-  </div>
+    <template #trigger="{ props: triggerProps }">
+      <span
+        v-bind="triggerProps"
+        class="table-settings-indicator"
+      >
+        <GIcon
+          name="settings"
+          size="12px"
+        />
+        Настройки сохранены
+      </span>
+    </template>
+
+    <div class="table-settings-indicator__tooltip">
+      <div>Сохраненные настройки:</div>
+      <ul>
+        <li v-if="settings.sortBy">
+          Сортировка: {{ settings.sortBy }}
+          {{ settings.descending ? '(убыв.)' : '(возр.)' }}
+        </li>
+        <li v-if="settings.filter">Фильтр: "{{ settings.filter }}"</li>
+        <li>Записей на странице: {{ settings.rowsPerPage }}</li>
+        <li v-if="settings.page > 1">Текущая страница: {{ settings.page }}</li>
+      </ul>
+    </div>
+  </GTooltip>
 </template>

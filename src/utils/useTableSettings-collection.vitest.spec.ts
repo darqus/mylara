@@ -14,7 +14,7 @@ const mockLocalStorage = vi.hoisted(() => ({
   remove: vi.fn(),
 }))
 
-vi.mock('quasar', () => ({ LocalStorage: mockLocalStorage }))
+vi.mock('@/utils/storage', () => ({ LocalStorage: mockLocalStorage }))
 
 describe('useTableSettings - Reactive Collection Name', () => {
   beforeEach(() => {

@@ -1,0 +1,14 @@
+.admin-layout {
+  &__user,
+  &__version {
+    font-size: var(--g-font-size-sm);
+    color: var(--g-text-secondary);
+  }
+
+  &__menu-title {
+    padding: var(--g-gap-8) var(--g-gap-16);
+    font-size: var(--g-font-size-sm);
+    font-weight: 600;
+    color: var(--g-text-secondary);
+  }
+}

@@ -20,22 +20,19 @@ export const BUILD_DATE = VITE_BUILD_DATE
 
 export const meta = {
   title: TITLE,
-  meta: {
-    description: {
+  meta: [
+    {
       name: META.NAME.DESCRIPTION,
       content: VITE_DESCRIPTION,
     },
-    keywords: {
+    {
       name: META.NAME.KEYWORDS,
       content: VITE_DESCRIPTION,
     },
-
     // if site to be done, remove this
-    robots: {
+    {
       name: 'robots',
       content: 'noindex',
     },
-    equiv: META.EQUIV,
-    noscript: META.NOSCRIPT,
-  },
+  ],
 }

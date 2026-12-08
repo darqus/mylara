@@ -1,7 +1,8 @@
 import type { MaybeRefOrGetter } from 'vue'
 
-import { LocalStorage } from 'quasar'
 import { computed, ref, unref, watch } from 'vue'
+
+import { LocalStorage } from '@/utils/storage'
 
 /**
  * Настройки таблицы для сохранения в localStorage

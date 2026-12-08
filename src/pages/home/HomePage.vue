@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import type { MetaData } from '@/services/seo.service'
-
-import { useMeta } from 'quasar'
-
+import { usePageMeta } from '@/composables/usePageMeta'
 import { SeoService } from '@/services/seo.service'
 import { SEO_HOME } from '@/utils/seo-constants'
 
@@ -11,18 +8,13 @@ import LandingSlider from './components/landing-slider/LandingSlider.vue'
 import LandingSlogan from './components/landing-slogan/LandingSlogan.vue'
 
 // Устанавливаем метаданные для главной страницы
-useMeta(() => SeoService.setMeta(SEO_HOME) as MetaData)
+usePageMeta(() => SeoService.setMeta(SEO_HOME))
 </script>
 
 <template>
-  <q-page>
-    <LandingSlider />
-    <div
-      class="q-mx-auto q-pt-xl q-px-md"
-      style="max-width: 1200px"
-    >
-      <LandingSlogan />
-    </div>
-    <LandingCarousel />
-  </q-page>
+  <LandingSlider />
+  <section class="home-slogan">
+    <LandingSlogan />
+  </section>
+  <LandingCarousel />
 </template>

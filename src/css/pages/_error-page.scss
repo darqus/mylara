@@ -1,0 +1,26 @@
+.error-page {
+  display: grid;
+  place-items: center;
+  min-block-size: 100%;
+  padding: var(--g-gap-16);
+  color: var(--g-on-accent);
+  text-align: center;
+  background: var(--g-accent);
+
+  &__content {
+    display: grid;
+    gap: var(--g-gap-16);
+    justify-items: center;
+  }
+
+  &__code {
+    font-size: clamp(6rem, 30vh, 16rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  &__message {
+    font-size: var(--g-font-size-xl);
+    opacity: 0.7;
+  }
+}

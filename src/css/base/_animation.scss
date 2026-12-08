@@ -1,0 +1,7 @@
+.animation-rotate-90 {
+  transition: transform 0.3s;
+
+  &:hover {
+    transform: rotate(90deg);
+  }
+}

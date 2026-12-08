@@ -1,5 +1,64 @@
-// app global css in SCSS form
-// @import "reset";
+@use "layers";
+@use "base/font";
+@use "base/animation";
+@use "base/links";
+@use "components/index" as components;
+@use "pages/index" as pages;
 
-// Component styles
-@import "components/index";
+@layer reset {
+  * {
+    &,
+    &::before,
+    &::after {
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+    }
+  }
+
+  html {
+    block-size: 100%;
+  }
+
+  body {
+    min-block-size: 100%;
+    font-family: var(--g-font-sans);
+    color: var(--g-text);
+    background: var(--g-bg);
+  }
+
+  #app {
+    block-size: 100%;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+// The `hidden` attribute has to beat any component display, so it lives in the
+// last layer instead of the reset.
+@layer utilities {
+  [hidden] {
+    display: none;
+  }
+}

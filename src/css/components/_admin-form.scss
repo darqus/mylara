@@ -1,0 +1,18 @@
+.admin-form {
+  display: grid;
+  gap: var(--g-gap-16);
+
+  &__block {
+    display: grid;
+    gap: var(--g-gap-8);
+  }
+
+  &__label {
+    font-size: var(--g-font-size-sm);
+    font-weight: 500;
+  }
+
+  &__required {
+    color: var(--g-danger);
+  }
+}
