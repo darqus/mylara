@@ -2,6 +2,7 @@
 
 .admin-collection-page {
   display: grid;
+  grid-template-rows: auto;
   gap: var(--g-gap-16);
   align-content: start;
   padding: var(--g-gap-16);

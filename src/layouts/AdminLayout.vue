@@ -65,26 +65,29 @@ async function handleLogout() {
 
         <GToolbarTitle>Админка</GToolbarTitle>
 
-        <span
-          v-if="currentUser"
-          class="admin-layout__user"
-        >
-          {{ currentUser.email }}
-        </span>
+        <div class="admin-layout__toolbar-end">
+          <span
+            v-if="currentUser"
+            class="admin-layout__user"
+          >
+            {{ currentUser.email }}
+          </span>
 
-        <GIconButton
-          icon="logout"
-          label="Выйти"
-          variant="soft"
-          @click="handleLogout"
-        />
+          <span class="admin-layout__version">Версия {{ version }}</span>
 
-        <span class="admin-layout__version">Версия {{ version }}</span>
+          <GIconButton
+            icon="logout"
+            label="Выйти"
+            variant="soft"
+            @click="handleLogout"
+          />
+        </div>
       </GToolbar>
     </GHeader>
 
     <GDrawer
       v-model="leftDrawerOpen"
+      class="admin-layout__drawer"
       show-if-above
     >
       <h2 class="admin-layout__menu-title">Управление данными</h2>

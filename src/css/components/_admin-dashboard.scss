@@ -1,5 +1,6 @@
 .admin-dashboard {
   display: grid;
+  grid-template-rows: auto;
   gap: var(--g-gap-8);
   align-content: start;
   padding: var(--g-gap-16);

@@ -292,7 +292,6 @@ async function handleSubmit() {
             :label="field.label"
             :model-value="String(formData[field.name] || '')"
             :placeholder="field.placeholder"
-            :required="field.required"
             min-height="200px"
             @update:model-value="formData[field.name] = $event"
           />

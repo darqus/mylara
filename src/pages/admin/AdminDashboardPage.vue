@@ -92,14 +92,16 @@ function navigateToCollection(collectionName: string) {
           <!-- Статистика количества записей -->
           <GChip
             v-if="collectionStats[collection.name] !== undefined"
-            :label="formatRecordsCount(collectionStats[collection.name] ?? 0)"
             :tone="getToneForCollection(collection.name)"
-          />
+          >
+            {{ formatRecordsCount(collectionStats[collection.name] ?? 0) }}
+          </GChip>
           <GChip
             v-else
-            label="Загрузка..."
             tone="neutral"
-          />
+          >
+            Загрузка...
+          </GChip>
         </GCardSection>
       </GCard>
     </div>

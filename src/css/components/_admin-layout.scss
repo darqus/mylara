@@ -1,8 +1,26 @@
 .admin-layout {
+  &__drawer {
+    align-content: start;
+  }
+
+  &__toolbar-end {
+    display: flex;
+    gap: var(--g-gap-8);
+    align-items: center;
+    justify-self: end;
+    min-inline-size: 0;
+  }
+
   &__user,
   &__version {
     font-size: var(--g-font-size-sm);
     color: var(--g-text-secondary);
+  }
+
+  &__user {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__menu-title {
