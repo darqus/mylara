@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GCard, GCardSection, GIcon, GImg, GLink, GSeparator } from '@grid-ui/vue'
+import { GCard, GIcon, GImg, GLink, GSeparator } from '@grid-ui/vue'
 import { ref } from 'vue'
 
 import PrivacyPolicyDialog from '@/components/common/PrivacyPolicyDialog.vue'
@@ -17,16 +17,19 @@ const socialMedia = [
   {
     name: 'Telegram',
     qrCode: 'qr-telegram.svg',
+    icon: 'telegram',
     url: import.meta.env.VITE_SOCIAL_TELEGRAM_URL,
   },
   {
     name: 'WhatsApp',
     qrCode: 'qr-whatsapp.svg',
+    icon: 'whatsapp',
     url: import.meta.env.VITE_SOCIAL_WHATSAPP_URL,
   },
   {
     name: 'Instagram',
     qrCode: 'qr-instagram.svg',
+    icon: 'instagram',
     url: import.meta.env.VITE_SOCIAL_INSTAGRAM_URL,
   },
 ]
@@ -107,33 +110,32 @@ const showTermsOfUse = ref(false)
             :key="social.name"
             as="article"
             class="landing-footer__social-card"
-            padding="none"
+            padding="sm"
           >
-            <GCardSection>
-              <GLink
-                :href="social.url"
-                class="landing-footer__social-link"
-                target="_blank"
+            <a
+              :href="social.url"
+              class="landing-footer__social-link"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <GImg
+                :alt="`QR код ${social.name}`"
+                :src="asset(social.qrCode)"
+                class="landing-footer__qr"
+                fit="contain"
+                ratio="1"
               >
-                <GImg
-                  :alt="`QR код ${social.name}`"
-                  :src="asset(social.qrCode)"
-                  class="landing-footer__qr"
-                  fit="contain"
-                  ratio="1"
-                >
-                  <template #error>
-                    <div class="landing-footer__qr-fallback">
-                      <GIcon
-                        name="qr-code"
-                        size="60px"
-                      />
-                    </div>
-                  </template>
-                </GImg>
-                <span class="landing-footer__social-name">{{ social.name }}</span>
-              </GLink>
-            </GCardSection>
+                <template #error>
+                  <div class="landing-footer__qr-fallback">
+                    <GIcon
+                      :name="social.icon"
+                      size="64px"
+                    />
+                  </div>
+                </template>
+              </GImg>
+              <span class="landing-footer__social-name">{{ social.name }}</span>
+            </a>
           </GCard>
         </div>
       </div>

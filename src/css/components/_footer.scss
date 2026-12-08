@@ -71,7 +71,7 @@
 
   &__social-link {
     display: grid;
-    gap: var(--g-gap-8);
+    gap: var(--g-gap-12);
     justify-items: stretch;
     inline-size: 100%;
     color: inherit;
@@ -84,7 +84,8 @@
   }
 
   &__qr {
-    inline-size: 100%;
+    justify-self: center;
+    inline-size: min(100%, 96px);
   }
 
   &__qr-fallback {
@@ -94,11 +95,7 @@
     min-block-size: 96px;
     color: var(--g-text-secondary);
     background-color: var(--g-surface-muted);
-  }
-
-  &__social-name {
-    font-size: var(--g-font-size-sm);
-    font-weight: 500;
+    border-radius: var(--g-radius-sm);
   }
 
   &__bottom {

@@ -6,7 +6,7 @@ import { h } from 'vue'
  * components and registered through `provideGConfig({ icons })`.
  */
 const svgIcon =
-  (path: string) =>
+  (paths: string | string[], fillRule?: 'evenodd') =>
   (
     _props: Record<string, unknown>,
     { attrs }: { attrs: Record<string, unknown> }
@@ -17,10 +17,11 @@ const svgIcon =
         ...attrs,
         'aria-hidden': 'true',
         fill: 'currentColor',
+        'fill-rule': fillRule,
         focusable: 'false',
         viewBox: '0 0 24 24',
       },
-      [h('path', { d: path })]
+      (Array.isArray(paths) ? paths : [paths]).map((d) => h('path', { d }))
     )
 
 export const CUSTOM_ICONS = {
@@ -50,4 +51,17 @@ export const CUSTOM_ICONS = {
     'M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z'
   ),
   download: svgIcon('M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'),
+  telegram: svgIcon('M2.01 21L23 12 2.01 3 2 10l15 2-15 2z'),
+  whatsapp: svgIcon([
+    'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4z',
+    'M9.5 8.2c-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2 .8 2.5.7 2.9.6.4 0 1.3-.5 1.5-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.5-.3l-1.6-.8c-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.6-1.5z',
+  ]),
+  instagram: svgIcon(
+    [
+      'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7z',
+      'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+      'M17.5 6.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z',
+    ],
+    'evenodd'
+  ),
 }
