@@ -1,5 +1,5 @@
-import '@grid-ui/vue/styles.css'
 import './css/app.scss'
+import '@grid-ui/vue/styles.css'
 
 import { createApp } from 'vue'
 
