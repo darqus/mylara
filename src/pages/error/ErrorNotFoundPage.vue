@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GButton } from '@grid-ui/vue'
+import { GButton, GIcon } from '@grid-ui/vue'
 import { useRouter } from 'vue-router'
 
 import { usePageMeta } from '@/composables/usePageMeta'
@@ -21,10 +21,14 @@ const router = useRouter()
 
       <GButton
         class="error-page__button"
-        label="На Главную"
-        tone="neutral"
+        variant="soft"
         @click="router.push('/')"
-      />
+      >
+        <template #prepend>
+          <GIcon name="home" />
+        </template>
+        На Главную
+      </GButton>
     </div>
   </div>
 </template>

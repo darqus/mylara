@@ -23,4 +23,11 @@
     font-size: var(--g-font-size-xl);
     opacity: 0.7;
   }
+
+  // The page paints its own accent background, so the button borrows the page
+  // foreground instead of the kit's default neutral palette.
+  &__button {
+    --g-button-tone: var(--g-on-accent);
+    border: 1px solid color-mix(in oklch, var(--g-on-accent) 35%, transparent);
+  }
 }
