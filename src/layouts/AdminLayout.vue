@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import {
+  GAvatar,
+  GButton,
   GDrawer,
   GHeader,
   GIcon,
   GIconButton,
   GLayout,
   GList,
+  GMenu,
+  GMenuItem,
   GPageContainer,
   GSeparator,
   GToolbar,
@@ -17,6 +21,7 @@ import { useRouter } from 'vue-router'
 
 import AdminMenuItem from '@/components/admin/AdminMenuItem.vue'
 import { useAdminAuth } from '@/composables/useAdminAuth'
+import { useAppTheme } from '@/composables/useAppTheme'
 import { getAllCollections } from '@/services/admin-config.service'
 import { ROUTE_PATH } from '@/types/route-paths'
 import { APP_VERSION } from '@/utils/constants'
@@ -29,6 +34,14 @@ const { currentUser, logout } = useAdminAuth()
 const leftDrawerOpen = ref(false)
 const version = APP_VERSION
 const collections = getAllCollections()
+
+const { preference: themePreference, set: setTheme } = useAppTheme()
+
+const themeOptions = [
+  { value: 'light', label: 'Светлая', icon: 'light-mode' },
+  { value: 'dark', label: 'Тёмная', icon: 'dark-mode' },
+  { value: 'auto', label: 'Системная', icon: 'brightness-auto' },
+] as const
 
 function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value
@@ -66,21 +79,51 @@ async function handleLogout() {
 
         <GToolbarTitle>Админка</GToolbarTitle>
 
-        <div class="admin-layout__toolbar-end">
-          <span
-            v-if="currentUser"
-            class="admin-layout__user"
-          >
-            {{ currentUser.email }}
-          </span>
+        <GMenu
+          aria-label="Меню пользователя"
+          class="admin-layout__user-menu"
+          placement="bottom-end"
+        >
+          <template #trigger="{ props: triggerProps }">
+            <GButton
+              v-bind="triggerProps"
+              variant="soft"
+            >
+              <template #prepend>
+                <GAvatar
+                  :name="currentUser?.email ?? 'Администратор'"
+                  size="sm"
+                />
+              </template>
+              <span
+                v-if="currentUser"
+                class="admin-layout__user"
+              >
+                {{ currentUser.email }}
+              </span>
+              <template #append>
+                <GIcon name="chevron-down" />
+              </template>
+            </GButton>
+          </template>
 
-          <GIconButton
+          <GMenuItem
+            v-for="option in themeOptions"
+            :key="option.value"
+            :active="themePreference === option.value"
+            :icon="option.icon"
+            :label="option.label"
+            @click="setTheme(option.value)"
+          />
+
+          <GSeparator inset="sm" />
+
+          <GMenuItem
             icon="logout"
             label="Выйти"
-            variant="soft"
             @click="handleLogout"
           />
-        </div>
+        </GMenu>
       </GToolbar>
     </GHeader>
 

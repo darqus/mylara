@@ -4,3 +4,8 @@
   height: auto;
   padding-block: var(--g-gap-8);
 }
+
+.landing-header__theme {
+  justify-self: end;
+  min-inline-size: 0;
+}

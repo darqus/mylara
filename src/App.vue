@@ -3,6 +3,7 @@ import { GConfirmHost, GLoadingHost, GNotifications, provideGConfig } from '@gri
 import { onMounted } from 'vue'
 
 import { useAdminAuth } from '@/composables/useAdminAuth'
+import { useAppTheme } from '@/composables/useAppTheme'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { CUSTOM_ICONS } from '@/icons'
 import { meta } from '@/utils/meta'
@@ -35,6 +36,9 @@ provideGConfig({
 })
 
 usePageMeta(meta)
+
+// Инициализируем тему один раз на всё приложение (localStorage + системная тема).
+useAppTheme()
 
 const { initAuth } = useAdminAuth()
 

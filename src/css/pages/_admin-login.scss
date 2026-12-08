@@ -32,6 +32,12 @@
     text-align: center;
   }
 
+  &__theme {
+    display: grid;
+    justify-items: center;
+    padding-block-start: var(--g-gap-4);
+  }
+
   &__field,
   &__submit {
     margin-block-start: var(--g-gap-16);

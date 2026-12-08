@@ -1,3 +1,5 @@
+@use "../breakpoints" as *;
+
 .admin-layout {
   &__drawer {
     gap: var(--g-gap-4);
@@ -43,12 +45,8 @@
     letter-spacing: 0.04em;
   }
 
-  &__toolbar-end {
-    display: flex;
-    gap: var(--g-gap-8);
-    align-items: center;
+  &__user-menu {
     justify-self: end;
-    min-inline-size: 0;
   }
 
   &__user,
@@ -61,5 +59,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  @include respond-below("md") {
+    &__user {
+      display: none;
+    }
   }
 }

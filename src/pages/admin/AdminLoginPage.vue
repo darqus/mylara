@@ -16,6 +16,7 @@ import {
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+import ThemeSwitch from '@/components/common/ThemeSwitch.vue'
 import { useAdminAuth, whenReady } from '@/composables/useAdminAuth'
 import { ROUTE_PATH } from '@/types/route-paths'
 
@@ -208,6 +209,10 @@ async function handleRegister() {
                   Войти
                 </GButton>
               </GForm>
+            </GCardSection>
+
+            <GCardSection class="admin-login__theme">
+              <ThemeSwitch />
             </GCardSection>
 
             <GCardSection class="admin-login__hint"> Используйте свои учетные данные Firebase Auth </GCardSection>
